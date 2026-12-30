@@ -8,3 +8,6 @@ dist/
 # Private Sound continuation files stay local
 promo/**/*.dat
 promo/*.dat
+
+# Netlify local project link
+.netlify/

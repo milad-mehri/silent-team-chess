@@ -91,3 +91,16 @@ For a hosted persistent version, the natural next step is a database for complet
 React, Vite, Socket.IO, Express, chess.js, and Lucide provide the application infrastructure. Piece artwork is original inline SVG.
 
 The separate Stockfish process is provided unmodified by the `stockfish` npm package under GPL-3.0. See its included license and corresponding source: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish. Stockfish is never given to the piece agents as a move-selection tool. The app does not ship engine binaries to browsers. Preserve the engine's license and applicable source obligations if redistributing the engine.
+
+## Netlify deployment
+
+The production configuration uses Netlify Server for Socket.IO and requires a
+credit-based Netlify plan. Netlify rejects server deployments on legacy plans.
+The site must have the following environment variables scoped to Functions,
+with `OPENAI_API_KEY` stored as a secret. Use `.env.example` for the other
+settings. Never commit `.env`.
+
+From a linked Netlify CLI session, run `netlify deploy --prod --context production`.
+The server is limited to one instance because rooms are held in memory. Rooms
+can be lost on restart or deploy. The optional `AI_GLOBAL_REQUEST_LIMIT` limits
+requests per server process and resets when that process restarts.

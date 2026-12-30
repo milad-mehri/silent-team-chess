@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  path = "/socket.io/*"
+  size = "small"
+  region = "cmh"
+  includedFiles = ["node_modules/stockfish/index.js", "node_modules/stockfish/package.json", "node_modules/stockfish/bin/stockfish-19-lite-single.js", "node_modules/stockfish/bin/stockfish-19-lite-single.wasm"]
+
+[server.scale]
+  max = 1
+
+[dev]
+  command = "npx vite --host 127.0.0.1 --port 5173"
+  targetPort = 5173
