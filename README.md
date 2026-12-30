@@ -9,7 +9,6 @@ Requires Node.js 20+.
 ```sh
 npm install
 cp .env.example .env
-# Set OPENAI_API_KEY in .env, then:
 npm run dev
 ```
 
@@ -21,7 +20,7 @@ npm run build
 npm start
 ```
 
-OpenAI pieces require a server-side OpenAI API key. The lobby shows when the key is missing and prevents starting an AI match. To play without an API key, the admin can explicitly choose **Local demo · no model**; that mode uses the original heuristic pieces and is labeled as a demo throughout. There is no automatic substitution when OpenAI fails. A match with all 32 pieces human-controlled can start without a key.
+The host enters an OpenAI API key in the lobby for each paid match. The server holds it in memory for that match only. To play without an API key, the admin can explicitly choose **Local demo · no model**; that mode uses the original heuristic pieces and is labeled as a demo throughout. There is no automatic substitution when OpenAI fails. A match with all 32 pieces human-controlled can start without a key.
 
 Set `PORT` to change the server port. Production requires the Node server, including WebSocket support; a static-only host is insufficient.
 
@@ -48,7 +47,7 @@ Each request contains only:
 
 The model returns a schema-constrained `move` or `wait`, an optional own candidate move, a 2–15 second reconsideration interval, and a short in-character spectator status line. A piece may wait repeatedly, become impatient after 20–30 seconds, and take a decent move rather than wait indefinitely. This behavior is prompted and contextual, not a fixed script or a guarantee of human cognition. When no legal move exists, the piece waits for a board change without spending an API request.
 
-Spectator status lines are fictional game dialogue. They are not private model reasoning or chain-of-thought transcripts. Only explicit output text is parsed; reasoning content is never read, saved, or exposed. Requests use `store: false` and no shared conversation or previous-response ID. No human names or player credentials are included in prompts. The API key stays on the server and `.env` is git-ignored.
+Spectator status lines are fictional game dialogue. They are not private model reasoning or chain-of-thought transcripts. Only explicit output text is parsed; reasoning content is never read, saved, or exposed. Requests use `store: false` and no shared conversation or previous-response ID. No human names or player credentials are included in prompts. The host key is excluded from snapshots, game history and prompts.
 
 A move by any teammate aborts other outstanding requests and cancels pending waits for that turn. Responses are still checked against piece ownership, legal moves, the turn version, and the server clock. API calls and waiting both use team time. The clock never pauses for network delays, rate limits, or API outages. Temporary failures retry with backoff; key/model configuration errors and exhausted request budgets stop model agents visibly, without local or Stockfish fallback.
 
@@ -56,7 +55,6 @@ Configuration in `.env`:
 
 | Setting                    | Default      | Purpose                                                           |
 | -------------------------- | ------------ | ----------------------------------------------------------------- |
-| `OPENAI_API_KEY`           | empty        | Required for OpenAI-controlled pieces                             |
 | `OPENAI_MODEL`             | `gpt-6-luna` | Model used independently by each piece                            |
 | `OPENAI_REASONING_EFFORT`  | `none`        | Reasoning effort supported by the configured model                |
 | `AI_MAX_CONCURRENT`        | `16`         | Maximum simultaneous model calls across all rooms                 |
@@ -64,7 +62,7 @@ Configuration in `.env`:
 | `AI_REQUEST_TIMEOUT_MS`    | `15000`      | Timeout for one model request; automatic SDK retries are disabled |
 | `AI_DEFAULT_MODE`          | `openai`     | Use `demo` only to explicitly default to heuristic pieces         |
 
-Each active piece can make multiple paid requests per turn. The UI shows started calls and reported tokens. Cancelled, failed, or incomplete requests may still incur usage that the app cannot fully report; use the API provider's usage dashboard for billing. Per-game counters reset for a new match. Adding a real API key enables paid requests only when a match is started. The npm test suite uses only simulated model responses. Running `node test/benchmark.js` separately sends paid requests and overwrites benchmark-results.json.
+Each active piece can make multiple paid requests per turn. The UI shows started calls and reported tokens. Cancelled, failed, or incomplete requests may still incur usage that the app cannot fully report; use the API provider's usage dashboard for billing. Per-game counters reset for a new match. Adding a real API key enables paid requests only when a match is started. The npm test suite uses only simulated model responses. The optional benchmarks use a separate OPENAI_API_KEY environment variable and send paid requests. Run `node test/mate-benchmark.js` to compare raw model decisions on mate in one. The game enforces immediate mates using legal move notation after each model decision.
 
 ## Appearance
 
@@ -96,9 +94,7 @@ The separate Stockfish process is provided unmodified by the `stockfish` npm pac
 
 The production configuration uses Netlify Server for Socket.IO and requires a
 credit-based Netlify plan. Netlify rejects server deployments on legacy plans.
-The site must have the following environment variables scoped to Functions,
-with `OPENAI_API_KEY` stored as a secret. Use `.env.example` for the other
-settings. Never commit `.env`.
+Use `.env.example` for optional settings. Hosts supply their own keys.
 
 From a linked Netlify CLI session, run `netlify deploy --prod --context production`.
 The server is limited to one instance because rooms are held in memory. Rooms

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import OpenAI from "openai";
+import { Chess } from "chess.js";
 import { createGame, start, move, tick, snapshot } from "../server/game.js";
 import { readAIConfig, publicAIConfig } from "../server/ai-config.js";
 import {
@@ -11,10 +12,10 @@ import {
   PieceDecisionError,
 } from "../server/piece-model.js";
 import { PieceAgents, DecisionQueue } from "../server/piece-agents.js";
-const config = readAIConfig({
-  OPENAI_API_KEY: "test-key-never-sent-to-openai",
-  AI_MAX_CONCURRENT: "2",
-});
+const config = {
+  ...readAIConfig({ AI_MAX_CONCURRENT: "2" }),
+  apiKey: "test-key-never-sent-to-openai",
+};
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 function fixture(botIds = ["e2"], overrides = {}) {
   const g = createGame(
@@ -399,4 +400,22 @@ test("refusals and incomplete API responses never become moves", async () => {
     });
     await assert.rejects(() => decide(view), PieceDecisionError);
   }
+});
+
+test("the mating rook wins after the delay even if its model waits and its teammate tries to move", async () => {
+  const { g, clock } = fixture();
+  g.chess = new Chess("6k1/R7/8/8/8/8/8/1R4K1 w - - 0 1");
+  g.pieces = g.chess.board().flat().filter(Boolean).map(p => ({
+    ...p, id: p.square, owner: null,
+  }));
+  const agents = controller(g, clock, async observation => ({
+    decision: observation.your_piece.square === "a7" ? act("a7a6") : wait(),
+  }));
+  agents.sync(g);
+  await clock.advance(4999);
+  assert.equal(g.history.length, 0);
+  await clock.advance(1);
+  assert.equal(g.history[0].san, "Rb8#");
+  assert.equal(g.status, "finished");
+  agents.close();
 });

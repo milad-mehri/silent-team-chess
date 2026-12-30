@@ -36,7 +36,7 @@ test(
         NODE_ENV: "production",
         PORT: "3097",
         AI_DEFAULT_MODE: "demo",
-        OPENAI_API_KEY: "",
+        OPENAI_API_KEY: "sk-ignored-test-environment-key",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -86,7 +86,14 @@ test(
         (await call(second, "configure", { duration: 60 })).error,
         "Only the host can set the clock or AI mode.",
       );
-      await call(admin, "configure", { duration: 180 });
+      await call(admin, "configure", { aiMode: "openai" });
+      assert.match((await call(admin, "start", { duration: 300 })).error, /API key/);
+      assert.match((await call(second, "start", {
+        duration: 300,
+        apiKey: "sk-test-guest-key-123456789",
+      })).error, /Only the host/);
+      assert.equal(admin.state.ai.ready, false);
+      await call(admin, "configure", { duration: 180, aiMode: "demo" });
       await until(spectator, (s) => s?.clocks.w === 180000);
       await call(admin, "start", { duration: 300 });
       const state = await until(spectator, (s) => s?.analysis?.engine === true);

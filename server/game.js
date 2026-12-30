@@ -94,7 +94,7 @@ export function start(g, player, duration) {
     throw Error("Choose a supported clock.");
   if (g.ai.mode === "openai" && !g.ai.ready && g.pieces.some((p) => !p.owner))
     throw Error(
-      "OpenAI is not connected. Add the server API key or explicitly choose Local demo.",
+      "OpenAI is not connected. Enter a host API key or choose free bots.",
     );
   g.duration = duration * 1000;
   g.clocks = { w: g.duration, b: g.duration };

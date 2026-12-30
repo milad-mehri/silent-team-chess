@@ -36,7 +36,12 @@ for (const [model, effort, input, outputRate] of models) {
     errors = 0,
     waits = 0,
     ms = 0;
-  const decide = createPieceDecider({ ...readAIConfig(), model, effort });
+  const decide = createPieceDecider({
+    ...readAIConfig(),
+    apiKey: process.env.OPENAI_API_KEY,
+    model,
+    effort,
+  });
   const rows = [];
   async function solve({ fen, moves, id, rating }) {
     const game = createGame("test", "host");

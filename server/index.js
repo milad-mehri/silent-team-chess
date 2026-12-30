@@ -14,6 +14,7 @@ import {
 } from "./game.js";
 import { SpectatorEngine } from "./engine.js";
 import { readAIConfig, publicAIConfig } from "./ai-config.js";
+import { createPieceDecider } from "./piece-model.js";
 import { PieceAgents } from "./piece-agents.js";
 const aiConfig = readAIConfig();
 const engine = new SpectatorEngine();
@@ -44,6 +45,7 @@ const app = express(),
   rooms = new Map();
 const broadcast = (g) => {
   if (!g) return;
+  if (g.status === "finished" || g.ai.blocked) matchDeciders.delete(g);
   const state = snapshot(g),
     suggestions =
       g.engineInfo?.version === g.version
@@ -66,8 +68,15 @@ const broadcast = (g) => {
     });
   }
 };
+// Keep credentials outside game state, snapshots and spectator history.
+const matchDeciders = new WeakMap();
 const agents = new PieceAgents({
   config: aiConfig,
+  decide(observation, options, game) {
+    const decide = matchDeciders.get(game);
+    if (!decide) throw Error("No match API key.");
+    return decide(observation, options);
+  },
   onChange: broadcast,
   onMove(g, candidate, version) {
     try {
@@ -110,6 +119,7 @@ io.on("connection", (socket) => {
           old.host = [...old.players.values()][0]?.id || null;
       }
       if (!old.players.size) {
+        matchDeciders.delete(old);
         agents.stop(old);
         rooms.delete(old.id);
       } else {
@@ -196,7 +206,23 @@ io.on("connection", (socket) => {
     if (d.aiMode != null) g.ai.mode = d.aiMode;
   });
   handle("start", (g, d) => {
-    start(g, player, Number(d.duration));
+    if (player !== g.host) throw Error("Only the host can start the match.");
+    if (g.status !== "lobby") throw Error("This match has already started.");
+    const needsKey = g.ai.mode === "openai" && g.pieces.some((p) => !p.owner);
+    const apiKey = typeof d.apiKey === "string" ? d.apiKey.trim() : "";
+    if (needsKey && !/^sk-[A-Za-z0-9_-]{16,512}$/.test(apiKey))
+      throw Error("Paste a valid OpenAI API key or choose free bots.");
+    const decide = needsKey
+      ? createPieceDecider({ ...aiConfig, apiKey })
+      : null;
+    g.ai.ready = Boolean(decide);
+    try {
+      start(g, player, Number(d.duration));
+    } catch (error) {
+      g.ai.ready = false;
+      throw error;
+    }
+    if (decide) matchDeciders.set(g, decide);
     bots(g);
   });
   handle("move", (g, d) => {
@@ -207,6 +233,7 @@ io.on("connection", (socket) => {
     if (player !== g.host) throw Error("Only the host can reset the room.");
     if (g.status === "playing")
       throw Error("Finish the current match before resetting.");
+    matchDeciders.delete(g);
     agents.stop(g);
     const next = createGame(g.id, g.host, {
       ...publicAIConfig(aiConfig),
@@ -234,6 +261,7 @@ io.on("connection", (socket) => {
           }
         if (g.host === player) g.host = [...g.players.values()][0]?.id || null;
         if (!g.players.size) {
+          matchDeciders.delete(g);
           agents.stop(g);
           rooms.delete(g.id);
         } else {

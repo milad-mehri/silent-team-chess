@@ -81,7 +81,9 @@ export default function Lobby({
   watching,
   onPlay,
 }) {
-  const missing = game.ai.mode === "openai" && !game.ai.ready && humans < 32;
+  const [apiKey, setApiKey] = React.useState("");
+  const needsKey = game.ai.mode === "openai" && humans < 32;
+  const missing = needsKey && !apiKey.trim();
   const available = game.pieces.filter((p) => !p.owner);
   return (
     <section className="lobby">
@@ -214,10 +216,22 @@ export default function Lobby({
             <option value="demo">Local bots · free</option>
           </select>
         </label>
-        {missing && (
-          <p className="missing">
-            OpenAI needs a server key. Choose local bots to play for free.
-          </p>
+        {needsKey && host && (
+          <label className="host-key">
+            OpenAI API key
+            <input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Paste your key here"
+              value={apiKey}
+              onChange={(event) => setApiKey(event.target.value)}
+            />
+            <small>
+              Your account pays for AI moves. The server keeps your key in
+              memory for this match only.
+            </small>
+          </label>
         )}
         <div className="match-dock">
           <button
@@ -246,7 +260,14 @@ export default function Lobby({
             onClick={() =>
               !mine && !watching
                 ? setModal("pieces")
-                : emit("start", { duration: game.duration / 1000 })
+                : emit(
+                    "start",
+                    {
+                      duration: game.duration / 1000,
+                      ...(needsKey && { apiKey: apiKey.trim() }),
+                    },
+                    () => setApiKey(""),
+                  )
             }
           >
             {!connected

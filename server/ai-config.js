@@ -12,7 +12,6 @@ export function readAIConfig(env = process.env) {
     throw new Error("AI_DEFAULT_MODE must be openai or demo.");
   return {
     mode,
-    apiKey: env.OPENAI_API_KEY?.trim() || "",
     model: env.OPENAI_MODEL?.trim() || "gpt-6-luna",
     effort: env.OPENAI_REASONING_EFFORT?.trim() || "none",
     maxRequests: integer(env, "AI_MAX_REQUESTS_PER_GAME", 2000, 1, 20000),

@@ -84,7 +84,8 @@ export class PieceAgents {
       random,
     });
     this.totalRequests = 0;
-    this.globalRequestLimit = Number(process.env.AI_GLOBAL_REQUEST_LIMIT) || Infinity;
+    this.globalRequestLimit =
+      Number(process.env.AI_GLOBAL_REQUEST_LIMIT) || Infinity;
     this.sessions = new Map();
     this.queue = new DecisionQueue(config.concurrency);
   }
@@ -308,14 +309,18 @@ export class PieceAgents {
           game.agentStyles.get(piece.id),
           this.now(),
         );
-        return this.decide(observation, {
-          signal: agent.abort.signal,
-          onRequest: () => {
-            this.totalRequests++;
-            game.ai.requests++;
-            this.onChange(game);
+        return this.decide(
+          observation,
+          {
+            signal: agent.abort.signal,
+            onRequest: () => {
+              this.totalRequests++;
+              game.ai.requests++;
+              this.onChange(game);
+            },
           },
-        });
+          game,
+        );
       }, agent.abort.signal);
       if (!this.current(session, agent, piece)) return;
       game.ai.tokens += result.tokens || 0;
@@ -323,6 +328,23 @@ export class PieceAgents {
       agent.errors = 0;
       agent.decisions++;
       const d = result.decision;
+      // A legal mate is decisive. Keep the normal move delay and ownership checks.
+      const mates = game.chess
+        .moves({ verbose: true })
+        .filter((m) => m.san.endsWith("#"));
+      const ownMate = mates.find((m) => m.from === piece.square);
+      if (
+        ownMate &&
+        (d.action !== "move" || !mates.some((m) => moveId(m) === d.move))
+      ) {
+        d.action = "move";
+        d.move = moveId(ownMate);
+        d.commentary = "I have checkmate with " + ownMate.san;
+      } else if (!ownMate && mates.length && d.action === "move") {
+        d.action = "wait";
+        d.move = null;
+        d.commentary = "I’ll leave the checkmate to my teammate.";
+      }
       const moves = game.chess.moves({ square: piece.square, verbose: true });
       const candidate = d.move ? moves.find((m) => moveId(m) === d.move) : null;
       if (d.move && !candidate)
