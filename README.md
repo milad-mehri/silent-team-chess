@@ -1,6 +1,6 @@
 # Silent Team Chess
 
-[Play online](https://silent-team-chess.netlify.app) · [Watch the 30-second intro](https://youtu.be/0NORjcfAy0o) · [Watch the annotated match](https://youtu.be/P3TaJAmeyRg)
+[Play online](https://silent-team-chess.netlify.app) · [Watch the 30-second intro](https://youtu.be/0NORjcfAy0o) · [Watch the annotated match](https://youtu.be/DkNyVU_j6PQ)
 
 You control one chess piece. Your 15 teammates control the others. Nobody can talk, and **the first legal move takes the turn for the whole team**.
 
@@ -13,7 +13,7 @@ Imagine your knight can fork the king and a rook. A teammate moves a pawn first.
 3. The host sets the clock and starts the match. Select your piece and tap a highlighted square to move immediately.
 4. If you get captured, take over an available bot on your side while play continues.
 
-In the scripted walkthrough, watch [Black’s queen overreach](https://youtu.be/P3TaJAmeyRg?t=49), [White give the knight a second turn](https://youtu.be/P3TaJAmeyRg?t=138) and [the team wait for mate](https://youtu.be/P3TaJAmeyRg?t=223).
+In the scripted walkthrough, watch [Black’s queen overreach](https://youtu.be/DkNyVU_j6PQ?t=49), [White give the knight a second turn](https://youtu.be/DkNyVU_j6PQ?t=138) and [the team wait for mate](https://youtu.be/DkNyVU_j6PQ?t=223).
 
 ## Engineering highlights
 

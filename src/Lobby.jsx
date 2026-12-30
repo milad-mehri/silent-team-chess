@@ -1,11 +1,9 @@
 import React from "react";
 import {
-  Play,
   Eye,
   User,
   ArrowRight,
   Clock,
-  Users,
   Shuffle,
   ChevronDown,
 } from "lucide-react";
@@ -74,6 +72,8 @@ export default function Lobby({
   connected,
   mine,
   claim,
+  name,
+  setName,
   labels,
   setModal,
   emit,
@@ -81,42 +81,56 @@ export default function Lobby({
   watching,
   onPlay,
 }) {
+  const [draftName, setDraftName] = React.useState(null);
   const [apiKey, setApiKey] = React.useState("");
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [starting, setStarting] = React.useState(false);
   const needsKey = game.ai.mode === "openai" && humans < 32;
-  const missing = needsKey && !apiKey.trim();
   const available = game.pieces.filter((p) => !p.owner);
+  const ready = !!mine || watching;
+  const freeStart = needsKey && !apiKey.trim();
+  const mode =
+    humans === 32
+      ? "All human"
+      : game.ai.mode === "demo" || (host && freeStart && !settingsOpen)
+        ? "Free bots"
+        : "OpenAI";
+  React.useEffect(() => {
+    if (!connected) setStarting(false);
+  }, [connected]);
+  const start = () => {
+    if (!ready) {
+      setModal("pieces");
+      return;
+    }
+    const options = { duration: game.duration / 1000 };
+    if (needsKey && !freeStart) options.apiKey = apiKey.trim();
+    setStarting(true);
+    const submit = () =>
+      emit(
+        "start",
+        options,
+        () => {
+          setApiKey("");
+          setStarting(false);
+        },
+        () => setStarting(false),
+      );
+    if (freeStart) {
+      emit("configure", { aiMode: "demo" }, submit, () => setStarting(false));
+    } else {
+      submit();
+    }
+  };
   return (
     <section className="lobby">
       <div className="pitch">
         <Mascot />
-        <div className="kicker">Up to 32 players</div>
         <h1>One piece each.</h1>
-        <ol className="quick-rules">
-          <li>
-            <span>
-              <b>Pick a piece.</b> Its color is your team. AI plays the
-              unclaimed pieces.
-            </span>
-          </li>
-          <li>
-            <span>
-              <b>Play in silence.</b> On your team’s turn, anyone on your side
-              can move first.
-            </span>
-          </li>
-          <li>
-            <span>
-              <b>Move or wait.</b> The first move ends the turn. Waiting costs
-              your team time.
-            </span>
-          </li>
-        </ol>
-        <div className="lesson-entry">
-          <button onClick={() => setModal("videos")}>
-            <Play size={15} fill="currentColor" />
-            Watch intro or full match
-          </button>
-        </div>
+        <p>
+          Play in silence. The first legal move takes the turn for your whole
+          team.
+        </p>
       </div>
       <div className="role-choice">
         <button
@@ -136,35 +150,57 @@ export default function Lobby({
       </div>
       {watching ? (
         <p className="watch-copy">
-          Watch both teams and see AI plans and suggested moves. Tap any open
-          piece to join before the game starts.
+          Watch both teams and see what each bot plans to do.
         </p>
       ) : (
         <>
-          <button className="choose" onClick={() => setModal("pieces")}>
-            {mine ? (
+          {draftName !== null ? (
+            <form
+              className="name-editor"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const value = draftName.trim();
+                if (!value) return;
+                if (mine) claim(mine, value);
+                else {
+                  setName(value);
+                  localStorage.setItem("hc-name", value);
+                }
+                setDraftName(null);
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="Your name"
+                value={draftName}
+                maxLength={24}
+                onChange={(e) => setDraftName(e.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setDraftName(null);
+                }}
+              />
+              <button disabled={!draftName.trim()}>Save</button>
+            </form>
+          ) : (
+            <button className="name-button" onClick={() => setDraftName(name)}>
+              <User size={15} /> <span>{name}</span> <b>Edit name</b>
+            </button>
+          )}
+          {mine && (
+            <button className="choose" onClick={() => setModal("pieces")}>
               <Piece color={mine.color} type={mine.type} />
-            ) : (
-              <Piece color="w" type="n" />
-            )}
-            <span>
-              <b>
-                {mine
-                  ? (mine.color === "w" ? "White " : "Black ") +
-                    labels[mine.type] +
-                    " · " +
-                    mine.id.toUpperCase()
-                  : "Choose a piece"}
-              </b>
-              <small>
-                {mine
-                  ? mine.name + " · Change piece or name"
-                  : "Choose from a list or tap the board"}
-              </small>
-            </span>
-            <ChevronDown size={19} />
-          </button>
+              <span>
+                <b>
+                  {mine.color === "w" ? "White" : "Black"} {labels[mine.type]} ·{" "}
+                  {mine.id.toUpperCase()}
+                </b>
+                <small>Change piece</small>
+              </span>
+              <ChevronDown size={19} />
+            </button>
+          )}
           <div className="options">
+            {!mine && <span>Tap an open piece</span>}
             <button
               disabled={!available.length}
               onClick={() =>
@@ -174,131 +210,115 @@ export default function Lobby({
               <Shuffle size={15} />
               Random piece
             </button>
-            <span>
-              <Users size={15} />
-              {humans} of 32 players
-            </span>
           </div>
         </>
       )}
       <div className="setup" id="match-settings">
-        <div className="seat-title">
-          <b>Match settings</b>
-          <span>{host ? "You’re the host" : "Set by the host"}</span>
-        </div>
-        <div className="time-title">
-          <Clock size={15} />
-          Shared clock per team
-        </div>
-        <div className="times">
-          {[1, 3, 5, 10].map((min) => (
-            <button
-              key={min}
-              disabled={!host}
-              aria-pressed={game.duration === min * 60000}
-              onClick={() => emit("configure", { duration: min * 60 })}
-            >
-              {min} min
-            </button>
-          ))}
-        </div>
-        <label className="bots">
-          AI players
-          <select
-            disabled={!host}
-            value={game.ai.mode}
-            onChange={(e) => emit("configure", { aiMode: e.target.value })}
-          >
-            <option value="openai">OpenAI · paid</option>
-            <option value="demo">Local bots · free</option>
-          </select>
-        </label>
-        {needsKey && host && (
-          <div className="host-key">
-            OpenAI API key
-            <input
-              aria-label="OpenAI API key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="Paste your key here"
-              value={apiKey}
-              onChange={(event) => setApiKey(event.target.value)}
-            />
-            <small>
-              Your account pays for requests, even when a piece waits. The
-              server keeps your key in memory for this match only.
-            </small>
-            {missing && (
-              <button
-                className="free-mode"
-                disabled={!connected}
-                onClick={() => emit("configure", { aiMode: "demo" })}
-              >
-                Play free with local bots
-              </button>
-            )}
+        <button
+          className="settings-toggle"
+          aria-expanded={settingsOpen}
+          aria-controls="match-options"
+          onClick={() => setSettingsOpen(!settingsOpen)}
+        >
+          <Clock size={16} />
+          <span>
+            {game.duration / 60000} min per team · {mode}
+          </span>
+          <ChevronDown size={17} />
+        </button>
+        <div id="match-options" hidden={!settingsOpen}>
+          <div className="time-title">
+            <Clock size={15} />
+            Shared clock per team
           </div>
-        )}
+          <div className="times">
+            {[1, 3, 5, 10].map((min) => (
+              <button
+                key={min}
+                disabled={!host}
+                aria-pressed={game.duration === min * 60000}
+                onClick={() => emit("configure", { duration: min * 60 })}
+              >
+                {min} min
+              </button>
+            ))}
+          </div>
+          {humans < 32 && (
+            <label className="bots">
+              AI players
+              <select
+                disabled={!host}
+                value={game.ai.mode}
+                onChange={(e) => emit("configure", { aiMode: e.target.value })}
+              >
+                <option value="openai">OpenAI · paid</option>
+                <option value="demo">Local bots · free</option>
+              </select>
+            </label>
+          )}
+          {needsKey && host && (
+            <div className="host-key">
+              OpenAI API key
+              <input
+                aria-label="OpenAI API key"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Paste your key here"
+                value={apiKey}
+                onChange={(event) => setApiKey(event.target.value)}
+              />
+              <small>
+                Your account pays for requests, even when a piece waits. The
+                server keeps your key in memory for this match only.
+              </small>
+            </div>
+          )}
+        </div>
         <div className="match-dock">
           <button
             className="mobile-settings"
-            onClick={() =>
+            aria-controls="match-options"
+            aria-expanded={settingsOpen}
+            onClick={() => {
+              setSettingsOpen(!settingsOpen);
+              if (settingsOpen) return;
               document
                 .getElementById("match-settings")
-                ?.scrollIntoView({ block: "start" })
-            }
+                ?.scrollIntoView({ block: "start" });
+            }}
           >
             <b>
-              {game.duration / 60000} min ·{" "}
-              {humans === 32
-                ? "Full room"
-                : game.ai.mode === "demo"
-                  ? "Free bots"
-                  : "Paid AI"}
+              {game.duration / 60000} min · {mode}
             </b>
-            <span>{host ? "Edit settings" : "View settings"}</span>
+            <span>{settingsOpen ? "Close settings" : "Settings"}</span>
           </button>
           <button
             className="primary full"
-            disabled={
-              !connected || ((!!mine || watching) && (!host || missing))
-            }
-            onClick={() =>
-              !mine && !watching
-                ? setModal("pieces")
-                : emit(
-                    "start",
-                    {
-                      duration: game.duration / 1000,
-                      ...(needsKey && { apiKey: apiKey.trim() }),
-                    },
-                    () => setApiKey(""),
-                  )
-            }
+            disabled={!connected || starting || (ready && !host)}
+            onClick={start}
           >
             {!connected
               ? "Reconnecting…"
-              : !mine && !watching
-                ? "Choose my piece"
-                : !host
-                  ? "Waiting for host"
-                  : mine
-                    ? "Start match"
-                    : "Start match & watch"}
+              : starting
+                ? "Starting…"
+                : !ready
+                  ? "Choose my piece"
+                  : !host
+                    ? "Waiting for host"
+                    : freeStart
+                      ? "Start with free bots"
+                      : mine
+                        ? "Start match"
+                        : "Start & watch"}
             <ArrowRight size={20} />
           </button>
         </div>
-        <p className="foot">
-          {host
-            ? "Invite friends before you start."
-            : "The host starts the match."}{" "}
-          {humans < 32 && (
-            <>
-              AI will play {32 - humans} {humans === 31 ? "piece" : "pieces"}.
-            </>
-          )}
-        </p>
+        {host && ready && freeStart && !settingsOpen && (
+          <button className="paid-option" onClick={() => setSettingsOpen(true)}>
+            Use OpenAI with my API key
+          </button>
+        )}
       </div>
     </section>
   );

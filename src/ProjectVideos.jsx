@@ -15,7 +15,7 @@ const videos = [
     duration: "4:01",
     description:
       "In this scripted match, Black’s queen takes six turns in a row. When should she have waited?",
-    id: "P3TaJAmeyRg",
+    id: "DkNyVU_j6PQ",
     chapters: [
       [0, "Opening"],
       [49, "Queen blunder"],

@@ -4,11 +4,31 @@ import { Chess } from "chess.js";
 import { Piece, boardThemes } from "./appearance";
 import { ChevronLeft, ChevronRight, X, MessageCircle } from "lucide-react";
 
-export default function GameReview({ game, appearance, labels, onClose, positionIndex, title = "Game review" }) {
+export function ReviewDialogue({ text }) {
+  const [open, setOpen] = useState(false);
+  if (!text) return null;
+  return (
+    <div className="history-dialogue">
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        <MessageCircle size={14} /> Piece commentary
+      </button>
+      <p hidden={!open}>{text}</p>
+    </div>
+  );
+}
+
+export default function GameReview({
+  game,
+  appearance,
+  labels,
+  onClose,
+  positionIndex,
+  title = "Game review",
+}) {
   const [localIndex, setIndex] = useState(0);
   const index = positionIndex ?? localIndex;
   const [focus, setFocus] = useState(null);
-  const [showSpeech, setShowSpeech] = useState(true);
+  const [hover, setHover] = useState(null);
   const history = game.history;
   const chess = new Chess();
   for (const m of history.slice(0, index))
@@ -23,11 +43,7 @@ export default function GameReview({ game, appearance, labels, onClose, position
   const active = plans.filter(
     (p) => p.commentary && board.some((b) => b.square === p.from),
   );
-  const selected =
-    active.find((p) => p.pieceId === focus) ||
-    active.find((p) => p.pieceId === history[index]?.pieceId) ||
-    active.find((p) => p.status === "waiting") ||
-    active[0];
+  const selected = active.find((p) => p.pieceId === (hover || focus));
   const moments = history
     .map((m, i) => ({
       m,
@@ -45,9 +61,14 @@ export default function GameReview({ game, appearance, labels, onClose, position
   const go = (n) => {
     setIndex(Math.max(0, Math.min(history.length, n)));
     setFocus(null);
+    setHover(null);
   };
   useEffect(() => {
     const key = (e) => {
+      if (e.key === "Escape") {
+        setFocus(null);
+        setHover(null);
+      }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         go(index - 1);
@@ -73,26 +94,6 @@ export default function GameReview({ game, appearance, labels, onClose, position
       p.color === chess.turn() &&
       legal.some((m) => m.from === p.square),
   );
-  const occupied = new Set();
-  const bubbles = active
-    .map((p) => {
-      const x = "abcdefgh".indexOf(p.from[0]) / 2;
-      const y = (8 - Number(p.from[1])) / 2;
-      const slots = Array.from({ length: 16 }, (_, i) => ({
-        i,
-        x: i % 4,
-        y: Math.floor(i / 4),
-      }))
-        .filter((slot) => !occupied.has(slot.i))
-        .sort(
-          (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
-        );
-      const slot = slots[0];
-      if (slot) occupied.add(slot.i);
-      return { p, slot };
-    })
-    .filter((b) => b.slot);
-
   return (
     <section
       className="review-page"
@@ -119,12 +120,25 @@ export default function GameReview({ game, appearance, labels, onClose, position
                   <div
                     className={`review-square ${(r + f) % 2 ? "dark" : "light"} ${last?.from === square ? "move-origin" : ""} ${last?.to === square ? "move-destination" : ""} ${selected?.from === square ? "focused" : ""}`}
                     key={square}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse")
+                        setHover(plan?.pieceId || null);
+                    }}
+                    onPointerLeave={() => setHover(null)}
                   >
                     {piece && (
                       <button
                         className="review-piece"
-                        aria-label={`${piece.color} ${labels[piece.type]} ${square}`}
-                        onClick={() => plan && setFocus(plan.pieceId)}
+                        aria-label={`${piece.color === "w" ? "White" : "Black"} ${labels[piece.type]} ${square}${plan ? " · Piece commentary" : ""}`}
+                        aria-pressed={plan ? focus === plan.pieceId : undefined}
+                        onClick={() => {
+                          setHover(null);
+                          setFocus(
+                            plan && focus !== plan.pieceId
+                              ? plan.pieceId
+                              : null,
+                          );
+                        }}
                       >
                         <Piece type={piece.type} color={piece.color} />
                       </button>
@@ -133,42 +147,39 @@ export default function GameReview({ game, appearance, labels, onClose, position
                     {r === 7 && <small className="file">{"abcdefgh"[f]}</small>}
                     {last?.to === square && <MoveAnnotation move={last} />}
                     {plan && (
-                      <button
-                        className="thought-dot"
-                        aria-label="Show piece commentary"
-                        onClick={() => setFocus(plan.pieceId)}
-                      >
+                      <span className="thought-dot" aria-hidden="true">
                         <MessageCircle size={12} />
-                      </button>
+                      </span>
                     )}
                   </div>
                 );
               }),
             )}
-            {showSpeech &&
-              bubbles.map(({ p, slot }) => (
-                <button
-                  key={p.pieceId}
-                  className={`thought-bubble speech-card ${focus === p.pieceId ? "speech-focused" : ""}`}
-                  style={{ left: `${slot.x * 25}%`, top: `${slot.y * 25}%` }}
-                  onClick={() => setFocus(p.pieceId)}
-                >
-                  <strong>
-                    {labels[board.find((b) => b.square === p.from)?.type]} ·{" "}
-                    {p.from.toUpperCase()}
-                  </strong>
-                  <span>{p.commentary}</span>
-                </button>
-              ))}
           </div>
-          <label className="speech-toggle">
-            <input
-              type="checkbox"
-              checked={showSpeech}
-              onChange={(e) => setShowSpeech(e.target.checked)}
-            />{" "}
-            Show piece commentary
-          </label>
+          <div className="review-dialogue" aria-live="polite">
+            {selected ? (
+              <>
+                <strong>
+                  {labels[board.find((b) => b.square === selected.from)?.type]}{" "}
+                  · {selected.from.toUpperCase()}
+                </strong>
+                <span>{selected.commentary}</span>
+                <button
+                  aria-label="Close commentary"
+                  onClick={() => {
+                    setHover(null);
+                    setFocus(null);
+                  }}
+                >
+                  <X size={16} />
+                </button>
+              </>
+            ) : active.length > 0 ? (
+              <span>
+                Hover or tap a speech marker to read a piece’s thoughts.
+              </span>
+            ) : null}
+          </div>
           <div className="review-timeline" aria-label="Move quality timeline">
             {history.map((m, i) => (
               <button
@@ -230,10 +241,6 @@ export default function GameReview({ game, appearance, labels, onClose, position
               Estimated evaluation loss · {next.evaluationLoss.toFixed(2)} pawns
             </p>
           )}
-          <p className="review-hint">
-            Select a speech marker on the board to see that piece’s recorded
-            status.
-          </p>
           {!active.length && (
             <p className="review-hint">
               No piece commentary was recorded for this position.

@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  Clock,
   Copy,
   Eye,
   Flag,
@@ -20,6 +19,7 @@ import {
   RotateCcw,
   Shield,
   Users,
+  User,
   X,
   Zap,
   Download,
@@ -27,7 +27,6 @@ import {
   Radio,
   ArrowLeftRight,
   Palette,
-  Bot,
 } from "lucide-react";
 import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/dm-sans/index.css";
@@ -35,7 +34,7 @@ import "./style.css";
 import "./club.css";
 import "./tutorial.css";
 import Lobby from "./Lobby";
-import GameReview from "./GameReview";
+import GameReview, { ReviewDialogue } from "./GameReview";
 import { Chess } from "chess.js";
 import {
   Piece,
@@ -81,6 +80,7 @@ function App() {
     [selected, setSelected] = useState(null),
     [preview, setPreview] = useState(null),
     [modal, setModal] = useState(null),
+    [inspectedId, setInspectedId] = useState(null),
     [copied, setCopied] = useState(false),
     [tab, setTab] = useState("activity"),
     [flipped, setFlipped] = useState(false),
@@ -156,10 +156,12 @@ function App() {
       setError("Browser storage is full. Export this match to keep it.");
     }
   }, [game?.status]);
-  const emit = (event, data = {}, done) =>
+  const emit = (event, data = {}, done, failed) =>
     socket.emit(event, data, (r) => {
-      if (r?.error) setError(r.error);
-      else done?.();
+      if (r?.error) {
+        setError(r.error);
+        failed?.();
+      } else done?.();
     });
   const mine = game?.pieces.find((p) => p.owner === playerId),
     spectating = !mine,
@@ -167,16 +169,22 @@ function App() {
     playing = game?.status === "playing";
   const previousStatus = useRef(null);
   useEffect(() => {
-    if (previousStatus.current === "lobby" && game?.status === "playing") track("match_start");
-    if (previousStatus.current === "playing" && game?.status === "finished") track("match_finish");
+    if (previousStatus.current === "lobby" && game?.status === "playing")
+      track("match_start");
+    if (previousStatus.current === "playing" && game?.status === "finished")
+      track("match_finish");
     previousStatus.current = game?.status;
   }, [game?.status]);
   useEffect(() => {
     if (reviewPage) track("review_open");
   }, [reviewPage]);
-  const claim = (p) => {
-    if (!playing) localStorage.setItem("hc-name", name);
-    emit("claim", { pieceId: p?.id || null, name }, () => {
+  const claim = (p, displayName = name) => {
+    const nextName = displayName.trim() || "Player";
+    emit("claim", { pieceId: p?.id || null, name: nextName }, () => {
+      if (!playing) {
+        setName(nextName);
+        localStorage.setItem("hc-name", nextName);
+      }
       setModal(null);
       setTab(p ? "activity" : "analysis");
     });
@@ -266,10 +274,7 @@ function App() {
     if (review !== null) setTab("analysis");
   }, [review]);
   useEffect(() => {
-    if (playing)
-      setModal((prev) =>
-        prev === "videos" ? null : prev,
-      );
+    if (playing) setModal((prev) => (prev === "videos" ? null : prev));
   }, [playing]);
   const lostPiece =
     playing && !!mine && !mine.square && !game.resigned.includes(playerId);
@@ -345,6 +350,17 @@ function App() {
   const boardPieces = reviewing
     ? frames[reviewIndex - 1]?.pieces || replayPieces()
     : game.pieces;
+  const inspected = boardPieces.find((p) => p.id === inspectedId);
+  const ownerLabel = (p) => {
+    if (p.owner && !game.resigned.includes(p.owner)) {
+      return p.owner === playerId ? "You · " + p.name : p.name;
+    }
+    return game.status === "lobby" ? "Available" : "AI";
+  };
+  const inspect = (p) => {
+    setInspectedId(p.id);
+    setModal("piece-info");
+  };
   const viewAnalysis = reviewing
     ? frames[reviewIndex] || { plans: [], intents: {} }
     : game.analysis;
@@ -518,20 +534,20 @@ function App() {
                         <b>
                           {captured
                             ? `Your ${labels[mine.type].toLowerCase()} was captured`
-                            : `You play ${teamName} · ${labels[mine.type]} on ${mine.square.toUpperCase()}`}
+                            : `${teamName} ${labels[mine.type]} on ${mine.square.toUpperCase()}`}
                         </b>
                         <span>
                           {captured
                             ? available.length
-                              ? "Tap a + to take over. The clock keeps running."
+                              ? "Tap + on a piece or choose from the list."
                               : "No AI teammates left to take over. You can still follow the game."
                             : !teamTurn
-                              ? "Waiting for the other team."
+                              ? "Opponent’s turn."
                               : !legalFrom(mine.square)
-                                ? "No legal moves for your piece. A teammate must move."
+                                ? "A teammate needs to move."
                                 : selected
-                                  ? "Tap a highlighted square to move now."
-                                  : "Your team’s turn. Tap your piece to see moves."}
+                                  ? "Tap a highlighted square to move."
+                                  : "Your team’s turn. Tap your piece."}
                         </span>
                       </div>
                       {captured && available.length > 0 && (
@@ -604,15 +620,6 @@ function App() {
                     </div>
                   )}
                   <div className="board-wrap">
-                    {game.status === "lobby" && (
-                      <div className="board-guide">
-                        {mine
-                          ? `You play the ${mine.color === "w" ? "white" : "black"} ${labels[mine.type].toLowerCase()} on ${mine.square.toUpperCase()}`
-                          : tab === "analysis"
-                            ? "Watching both teams"
-                            : "Tap a piece to join its team"}
-                      </div>
-                    )}
                     <div className="rank-labels">
                       {ranks.map((r) => (
                         <span key={r}>{r}</span>
@@ -633,42 +640,53 @@ function App() {
                           return (
                             <button
                               role="gridcell"
-                              aria-label={`${sq}${p ? ` ${p.color === "w" ? "white" : "black"} ${labels[p.type]}${own ? " your piece" : canTake ? " take over" : ""}` : ""}`}
+                              aria-label={`${sq}${p ? ` ${p.color === "w" ? "white" : "black"} ${labels[p.type]}${own ? " your piece" : canTake ? " take over" : p.owner ? " · " + ownerLabel(p) : ""}` : ""}`}
                               key={sq}
                               className={`square ${(ri + fi) % 2 ? "dark" : "light"} ${selected === sq ? "selected" : ""} ${preview === sq ? "preview" : ""} ${last && (last.from === sq || last.to === sq) ? "last-move" : ""} ${own ? "your-piece" : ""} ${canTake ? "takeable" : ""}`}
-                              disabled={
-                                game.status === "lobby" &&
-                                (!p || (!!p.owner && !own))
-                              }
+                              disabled={game.status === "lobby" && !p}
                               title={
                                 canTake
                                   ? `Take over ${labels[p.type]} on ${sq.toUpperCase()}`
-                                  : p?.name || undefined
+                                  : p
+                                    ? ownerLabel(p)
+                                    : undefined
                               }
-                              onClick={() =>
-                                game.status === "lobby"
-                                  ? own
-                                    ? setModal("pieces")
-                                    : claim(p)
-                                  : canTake
-                                    ? claim(p)
-                                    : cellClick(sq)
-                              }
+                              onClick={() => {
+                                if (game.status === "lobby") {
+                                  if (own) setModal("pieces");
+                                  else if (p.owner) inspect(p);
+                                  else claim(p);
+                                } else if (canTake) {
+                                  claim(p);
+                                } else if (
+                                  p &&
+                                  !legal &&
+                                  (!own || !playing || resigned)
+                                ) {
+                                  inspect(p);
+                                } else {
+                                  cellClick(sq);
+                                }
+                              }}
                             >
                               {p && <Piece type={p.type} color={p.color} />}{" "}
                               {last?.to === sq && (reviewing || spectating) && (
                                 <MoveAnnotation move={last} />
                               )}
-                              {own && playing && !resigned && (
+                              {own && !resigned && (
                                 <span className="board-you">YOU</span>
                               )}
                               {canTake && (
                                 <span className="take-marker">+</span>
                               )}
                               {own && <span className="own-dot" />}
-                              {p?.owner && !own && (
-                                <span className="human-dot" />
-                              )}
+                              {p?.owner &&
+                                !own &&
+                                !game.resigned.includes(p.owner) && (
+                                  <span className="human-dot">
+                                    <User size={12} aria-hidden="true" />
+                                  </span>
+                                )}
                               {legal && (
                                 <span
                                   className={`legal-dot ${p ? "capture" : ""}`}
@@ -719,6 +737,8 @@ function App() {
                         connected,
                         mine,
                         claim,
+                        name,
+                        setName,
                         labels,
                         setModal,
                         emit,
@@ -728,20 +748,6 @@ function App() {
                   ) : (
                     <>
                       <section className="clock-card">
-                        <div className="section-kicker">
-                          <span>
-                            <Clock size={14} /> TEAM CLOCKS
-                          </span>
-                          <span
-                            className={`live-badge ${playing ? "live" : ""}`}
-                          >
-                            {game.status === "lobby"
-                              ? "LOBBY"
-                              : playing
-                                ? "LIVE"
-                                : "FINISHED"}
-                          </span>
-                        </div>
                         <div className="clocks">
                           {["w", "b"].map((c) => (
                             <div
@@ -783,7 +789,7 @@ function App() {
                         <div className="seat-card">
                           {resigned
                             ? "You resigned. AI controls your piece."
-                            : "Spectating · Open Analysis for AI plans and suggested moves."}
+                            : "Spectating"}
                         </div>
                       )}
                       {!playing && (
@@ -795,35 +801,10 @@ function App() {
                           Export match
                         </button>
                       )}
-                      {game.status !== "lobby" && (
-                        <div
-                          className={`ai-runtime ${game.ai?.error ? "ai-warning" : ""}`}
-                        >
-                          <div>
-                            <Bot size={13} />
-                            <strong>
-                              {game.ai?.mode === "demo"
-                                ? "Local demo"
-                                : game.ai?.model}
-                            </strong>
-                            {game.ai?.mode === "openai" && (
-                              <span>
-                                {game.ai.requests} / {game.ai.requestLimit}{" "}
-                                calls
-                              </span>
-                            )}
-                          </div>
-                          {game.ai?.error ? (
-                            <p role="status">{game.ai.error}</p>
-                          ) : game.ai?.mode === "openai" ? (
-                            <p>
-                              Independent decisions ·{" "}
-                              {game.ai.tokens.toLocaleString()} reported tokens
-                            </p>
-                          ) : (
-                            <p>Heuristic pieces · No model API calls</p>
-                          )}
-                        </div>
+                      {game.ai?.error && (
+                        <p className="ai-runtime ai-warning" role="status">
+                          {game.ai.error}
+                        </p>
                       )}
                       <section className="activity-card">
                         <div className="tabs">
@@ -1164,20 +1145,6 @@ function App() {
                                       pawns
                                     </p>
                                   )}
-                                  {(() => {
-                                    const played = game.history[reviewIndex];
-                                    const plan = viewAnalysis?.plans?.find(
-                                      (p) => p.pieceId === played.pieceId,
-                                    );
-                                    return plan?.commentary ? (
-                                      <p>Piece status · {plan.commentary}</p>
-                                    ) : (
-                                      <p>
-                                        No AI commentary recorded for the moving
-                                        piece.
-                                      </p>
-                                    );
-                                  })()}
                                 </div>
                               )}
                               <div className="stat-head">
@@ -1227,11 +1194,18 @@ function App() {
                                             {p.status || "waiting"}
                                           </span>
                                         </div>
-                                        <p>
-                                          {p.commentary ||
-                                            p.reason ||
-                                            "Watching the board."}
-                                        </p>
+                                        {reviewing ? (
+                                          <ReviewDialogue
+                                            key={reviewIndex}
+                                            text={p.commentary || p.reason}
+                                          />
+                                        ) : (
+                                          <p>
+                                            {p.commentary ||
+                                              p.reason ||
+                                              "Watching the board."}
+                                          </p>
+                                        )}
                                         <small>
                                           {p.san
                                             ? `Considering ${p.san}`
@@ -1321,6 +1295,16 @@ function App() {
                           </button>
                         </div>
                       )}
+                      {game.ai?.mode === "openai" && host && (
+                        <details className="usage-details">
+                          <summary>AI usage</summary>
+                          <p>
+                            {game.ai.model} · {game.ai.requests} of{" "}
+                            {game.ai.requestLimit} calls ·{" "}
+                            {game.ai.tokens.toLocaleString()} tokens
+                          </p>
+                        </details>
+                      )}
                       {game.status === "finished" && host && (
                         <button
                           className="primary full"
@@ -1375,6 +1359,25 @@ function App() {
               </button>
               {modal === "videos" ? (
                 <ProjectVideos />
+              ) : modal === "piece-info" && inspected ? (
+                <>
+                  <div className="eyebrow">
+                    {inspected.color === "w" ? "White" : "Black"} team
+                  </div>
+                  <h2>
+                    {labels[inspected.type]} ·{" "}
+                    {inspected.square?.toUpperCase() || "Captured"}
+                  </h2>
+                  <div className="owner-info">
+                    <Piece type={inspected.type} color={inspected.color} />
+                    <div>
+                      <small>
+                        {inspected.owner ? "Controlled by" : "Seat status"}
+                      </small>
+                      <strong>{ownerLabel(inspected)}</strong>
+                    </div>
+                  </div>
+                </>
               ) : modal === "switch" ? (
                 <>
                   <div className="eyebrow">{teamName} team</div>
@@ -1432,7 +1435,7 @@ function App() {
                   <div className="eyebrow">PLAY</div>
                   <h2>Choose your piece</h2>
                   <p>
-                    Enter your name, then choose a piece for White or Black.
+                    Pick an open piece or tap a claimed one to see its player.
                   </p>
                   <label className="field-label">
                     Your name
@@ -1443,6 +1446,14 @@ function App() {
                       placeholder="Enter your name"
                     />
                   </label>
+                  {mine && name.trim() !== mine.name && (
+                    <button
+                      className="outline-button"
+                      onClick={() => claim(mine)}
+                    >
+                      Save name
+                    </button>
+                  )}
                   {["w", "b"].map((c) => (
                     <div className="piece-team" key={c}>
                       <div className="piece-team-title">
@@ -1464,8 +1475,12 @@ function App() {
                             <button
                               className={`${p.owner === playerId ? "claimed" : ""}`}
                               key={p.id}
-                              disabled={!!p.owner && p.owner !== playerId}
-                              onClick={() => claim(p)}
+                              data-taken={!!p.owner && p.owner !== playerId}
+                              onClick={() =>
+                                p.owner && p.owner !== playerId
+                                  ? inspect(p)
+                                  : claim(p)
+                              }
                             >
                               <Piece type={p.type} color={c} />
                               <span>{labels[p.type]}</span>
@@ -1495,9 +1510,10 @@ function App() {
                   <h2>How to play</h2>
                   <ol className="rules">
                     <li>
-                      <strong>Claim a single piece.</strong> Tap a piece on the
-                      board before the game starts. Up to 32 people can play.
-                      Unclaimed pieces make their own AI moves.
+                      <strong>Claim a single piece.</strong> Tap an open piece
+                      before the game starts. A person icon marks a claimed
+                      piece. Tap it to see who plays it. AI controls unclaimed
+                      pieces.
                     </li>
                     <li>
                       <strong>Keep your plans to yourself.</strong> There’s no
