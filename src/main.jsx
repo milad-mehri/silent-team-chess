@@ -1,3 +1,5 @@
+import AnalyticsChoice from "./AnalyticsChoice";
+import { configureAnalytics, preference, track } from "./analytics";
 import MoveAnnotation from "./MoveAnnotation";
 import ProjectVideos from "./ProjectVideos";
 import React, { useState, useEffect, useRef } from "react";
@@ -31,7 +33,7 @@ import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import "./club.css";
-import Tutorial from "./Tutorial";
+import "./tutorial.css";
 import Lobby from "./Lobby";
 import GameReview from "./GameReview";
 import { Chess } from "chess.js";
@@ -42,6 +44,7 @@ import {
   readAppearance,
   boardThemes,
 } from "./appearance.jsx";
+configureAnalytics(preference());
 const socket = io();
 const labels = {
   p: "Pawn",
@@ -162,6 +165,15 @@ function App() {
     spectating = !mine,
     host = game?.host === playerId,
     playing = game?.status === "playing";
+  const previousStatus = useRef(null);
+  useEffect(() => {
+    if (previousStatus.current === "lobby" && game?.status === "playing") track("match_start");
+    if (previousStatus.current === "playing" && game?.status === "finished") track("match_finish");
+    previousStatus.current = game?.status;
+  }, [game?.status]);
+  useEffect(() => {
+    if (reviewPage) track("review_open");
+  }, [reviewPage]);
   const claim = (p) => {
     if (!playing) localStorage.setItem("hc-name", name);
     emit("claim", { pieceId: p?.id || null, name }, () => {
@@ -256,7 +268,7 @@ function App() {
   useEffect(() => {
     if (playing)
       setModal((prev) =>
-        ["tutorial", "trailer"].includes(prev) ? null : prev,
+        prev === "videos" ? null : prev,
       );
   }, [playing]);
   const lostPiece =
@@ -1325,6 +1337,7 @@ function App() {
             </>
           )}
         </main>
+        <AnalyticsChoice />
         {error && (
           <div className="toast" role="alert">
             <Info size={16} />
@@ -1343,7 +1356,7 @@ function App() {
             }}
           >
             <section
-              className={`modal ${modal === "pieces" ? "pieces-modal" : modal === "switch" ? "switch-modal" : ["tutorial", "trailer"].includes(modal) ? "lesson-modal" : ""}`}
+              className={`modal ${modal === "videos" ? "video-modal" : modal === "pieces" ? "pieces-modal" : modal === "switch" ? "switch-modal" : ""}`}
               role="dialog"
               aria-modal="true"
               aria-label={modal || "Choose promotion"}
@@ -1351,6 +1364,7 @@ function App() {
             >
               <button
                 className="close-modal icon-button"
+                autoFocus={modal === "videos"}
                 aria-label="Close dialog"
                 onClick={() => {
                   setModal(null);
@@ -1361,11 +1375,6 @@ function App() {
               </button>
               {modal === "videos" ? (
                 <ProjectVideos />
-              ) : ["tutorial", "trailer"].includes(modal) ? (
-                <Tutorial
-                  videoFirst={modal === "trailer"}
-                  close={() => setModal(null)}
-                />
               ) : modal === "switch" ? (
                 <>
                   <div className="eyebrow">{teamName} team</div>

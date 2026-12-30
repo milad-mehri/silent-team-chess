@@ -114,7 +114,7 @@ export default function Lobby({
         <div className="lesson-entry">
           <button onClick={() => setModal("videos")}>
             <Play size={15} fill="currentColor" />
-            Watch videos
+            Watch intro or full match
           </button>
         </div>
       </div>
@@ -214,9 +214,10 @@ export default function Lobby({
           </select>
         </label>
         {needsKey && host && (
-          <label className="host-key">
+          <div className="host-key">
             OpenAI API key
             <input
+              aria-label="OpenAI API key"
               type="password"
               autoComplete="off"
               spellCheck={false}
@@ -225,10 +226,19 @@ export default function Lobby({
               onChange={(event) => setApiKey(event.target.value)}
             />
             <small>
-              Your account pays for AI moves. The server keeps your key in
-              memory for this match only.
+              Your account pays for requests, even when a piece waits. The
+              server keeps your key in memory for this match only.
             </small>
-          </label>
+            {missing && (
+              <button
+                className="free-mode"
+                disabled={!connected}
+                onClick={() => emit("configure", { aiMode: "demo" })}
+              >
+                Play free with local bots
+              </button>
+            )}
+          </div>
         )}
         <div className="match-dock">
           <button

@@ -294,7 +294,7 @@ if (process.env.NODE_ENV === "production") {
   app.use(vite.middlewares);
 }
 server.listen(Number(process.env.PORT) || 3000, "0.0.0.0", () =>
-  console.log("Human Chess is running at http://localhost:3000"),
+  console.log(`Silent Team Chess is running at http://localhost:${server.address().port}`),
 );
 
 for (const signal of ["SIGINT", "SIGTERM"])

@@ -1,31 +1,38 @@
 # Silent Team Chess
 
-A real-time team chess game. Each human owns one of the 32 original pieces. Empty seats are filled by independently acting AI. Teammates cannot chat; the first legal move received by the server takes the turn, and both teams share their own countdown clocks.
+[Play online](https://silent-team-chess.netlify.app) · [Watch the 30-second intro](https://youtu.be/0NORjcfAy0o) · [Watch the annotated match](https://youtu.be/P3TaJAmeyRg)
 
-## Project overview
+You control one chess piece. Your 15 teammates control the others. Nobody can talk, and **the first legal move takes the turn for the whole team**.
 
-Silent Team Chess is a multiplayer chess variant built with React, Node.js and Socket.IO. Each participant controls one piece. Teammates cannot communicate, and the first legal move submitted ends the team's turn. Shared clocks make waiting a strategic decision. Hosts can fill open seats with independent OpenAI agents or free local bots.
+Imagine your knight can fork the king and a rook. A teammate moves a pawn first. Your chance is gone, and Black gets to respond. Next turn, do you move immediately or give someone else a chance? Every second comes off your team's clock.
 
-**Live application** [Silent Team Chess](https://silent-team-chess.netlify.app)
+## Play a first match
 
-### Videos
+1. Open the [game](https://silent-team-chess.netlify.app), pick a piece and share the room link with friends. Bots fill any open seats.
+2. Choose **Local bots · free** to play without an API key. Choose **Spectate** to watch both teams instead.
+3. The host sets the clock and starts the match. Select your piece and tap a highlighted square to move immediately.
+4. If you get captured, take over an available bot on your side while play continues.
 
-- [One Piece. One Player. One Team. — 31-second introduction](https://www.youtube.com/watch?v=0NORjcfAy0o)
-- [Inside an Annotated Team Match — walkthrough](https://www.youtube.com/watch?v=P3TaJAmeyRg)
+In the scripted walkthrough, watch [Black’s queen overreach](https://youtu.be/P3TaJAmeyRg?t=49), [White give the knight a second turn](https://youtu.be/P3TaJAmeyRg?t=138) and [the team wait for mate](https://youtu.be/P3TaJAmeyRg?t=223).
 
-### Engineering highlights
+## Engineering highlights
 
-- Real-time rooms, authenticated seat ownership, server-authoritative moves and shared countdowns.
-- Independent AI decisions with structured responses, cancellation, request limits and host-provided API keys.
-- Spectator analysis with Stockfish, move annotations, per-player statistics and local match history.
-- Responsive interface with customizable boards and pieces, plus reconnect and takeover flows.
+| Challenge | Implementation |
+| --- | --- |
+| Two teammates move at once | The Node.js server checks ownership, turn version, legality and clock time before committing a move. Socket.IO broadcasts the resulting position. |
+| Each piece decides independently | Each OpenAI request carries one piece’s history. A move cancels outstanding work for that turn. The server checks for immediate checkmates before accepting model choices. |
+| Spectators can see plans | The server sends separate views to players and spectators. Stockfish runs in a separate process so analysis can finish after play continues. |
+| A player gets captured | React tracks the player separately from their piece. The server checks that the replacement is still available when the player claims it. |
+| A match ends | Players can step through the game in review. Browser storage keeps up to 50 completed records for inspection and JSON export. |
 
-## Run
+The [tests](test/) cover simultaneous submissions, clock expiry, seat changes, stale model responses and spectator privacy. Run them with `npm test` without spending API credits.
 
-Requires Node.js 20+.
+## Run locally
+
+Use Node.js 24 to match the deployment environment.
 
 ```sh
-npm install
+npm ci
 cp .env.example .env
 npm run dev
 ```
@@ -38,15 +45,15 @@ npm run build
 npm start
 ```
 
-The host enters an OpenAI API key in the lobby for each paid match. The server holds it in memory for that match only. To play without an API key, the admin can explicitly choose **Local demo · no model**; that mode uses the original heuristic pieces and is labeled as a demo throughout. There is no automatic substitution when OpenAI fails. A match with all 32 pieces human-controlled can start without a key.
+The host enters an OpenAI API key in the lobby for each paid match. The server holds it in memory for that match only. To play without an API key, the admin can explicitly choose **Local bots · free**; that mode uses the original heuristic pieces and is labeled as a demo throughout. There is no automatic substitution when OpenAI fails. A match with all 32 pieces human-controlled can start without a key.
 
 Set `PORT` to change the server port. Production requires the Node server, including WebSocket support; a static-only host is insufficient.
 
 ## Rules and behavior
 
-- One person controls one original piece, including after promotion. Pieces are claimed before the game; seats lock when the match starts.
+- One person controls one original piece, including after promotion. Players claim seats before the game. After capture, they can switch to an available AI piece on their team.
 - White moves first. Each team has 1, 3, 5, or 10 minutes, with no increment. The active team's clock keeps running while its players wait.
-- Select your piece, preview a legal destination, then confirm. Confirmation submits the move; previews do not reserve a turn. The server validates ownership, chess legality, clock time, and turn version atomically.
+- Select your piece and tap a legal destination. The move is submitted immediately unless you need to choose a promotion piece. The server validates ownership, chess legality, clock time, and turn version atomically.
 - Standard check, checkmate, stalemate, repetition, insufficient material, castling, en passant, and promotion are handled by chess.js. Castling carries the teammate-controlled rook along automatically.
 - Every OpenAI piece independently chooses to move or wait. After a wait it receives updated elapsed time and clocks, then makes a fresh decision. The first accepted legal submission wins the turn. AI pieces have no access to teammates' plans or spectator analysis.
 - A team's resignation requires the votes of every human on that team, including humans whose pieces were captured. A resigning human's piece passes to AI while waiting for the other votes. A team with zero humans never automatically resigns.
@@ -80,11 +87,11 @@ Configuration in `.env`:
 | `AI_REQUEST_TIMEOUT_MS`    | `15000`      | Timeout for one model request; automatic SDK retries are disabled |
 | `AI_DEFAULT_MODE`          | `openai`     | Use `demo` only to explicitly default to heuristic pieces         |
 
-Each active piece can make multiple paid requests per turn. The UI shows started calls and reported tokens. Cancelled, failed, or incomplete requests may still incur usage that the app cannot fully report; use the API provider's usage dashboard for billing. Per-game counters reset for a new match. Adding a real API key enables paid requests only when a match is started. The npm test suite uses only simulated model responses. The optional benchmarks use a separate OPENAI_API_KEY environment variable and send paid requests. Run `node test/mate-benchmark.js` to compare raw model decisions on mate in one. The game enforces immediate mates using legal move notation after each model decision.
+Each active piece can make multiple paid requests per turn. The UI shows started calls and reported tokens. Cancelled, failed, or incomplete requests may still incur usage that the app cannot fully report; use the API provider's usage dashboard for billing. Per-game counters reset for a new match. Adding a real API key enables paid requests only when a match is started. The npm test suite uses only simulated model responses. The optional benchmarks use a separate OPENAI_API_KEY environment variable and send paid requests. Run `node test/mate-benchmark.js` to compare raw model decisions on mate in one. The server checks legal move notation for mate after each model decision. OpenAI agents normally wait at least five seconds, or ten when a human owns one of the top two suggested moves.
 
 ## Appearance
 
-Use the palette icon beneath the board to choose **Club**, **Classic**, or **Outline** pieces, and **Club green**, **Soft sage**, **Walnut**, or **Slate blue** squares. Club is an original Chess.com-inspired style; it does not use or claim to be the official Chess.com assets. Preferences are stored in this browser's `localStorage`, apply to all piece previews, and do not change anyone else's view.
+Use the palette icon in the navigation bar to choose **Club**, **Classic**, or **Outline** pieces, and **Club green**, **Soft sage**, **Walnut**, or **Slate blue** squares. Club is an original Chess.com-inspired style; it does not use or claim to be the official Chess.com assets. Preferences are stored in this browser's `localStorage`, apply to all piece previews, and do not change anyone else's view.
 
 ## Spectators and statistics
 
@@ -98,7 +105,7 @@ The statistics panel shows move counts, captures, team turn times, and individua
 
 Rooms and ongoing matches live in server memory. They disappear when the server restarts or the last visitor has left for 20 seconds. Refreshing within that grace period reconnects the same browser identity.
 
-Completed games are saved automatically to `localStorage` on each connected browser, up to the most recent 50 matches. A saved record includes the result, original piece identities, human names, move notation, move order, elapsed turn times, captures, and available evaluation-loss estimates. The **Your games** dialog exports each match as JSON. This works without an account or database, but clearing browser storage removes the archive and the data does not sync between devices. Replay playback is intentionally omitted.
+Completed games are saved automatically to `localStorage` on each connected browser, up to the most recent 50 matches. A saved record includes the result, original piece identities, human names, move notation, move order, elapsed turn times, captures, and available evaluation-loss estimates. The **Your games** dialog exports each match as JSON. This works without an account or database, but clearing browser storage removes the archive and the data does not sync between devices. The in-room review lets everyone step through positions after the game. Saved history shows the move list.
 
 For a hosted persistent version, the natural next step is a database for completed matches and room snapshots, with account identities if cross-device history is needed.
 
@@ -106,7 +113,7 @@ For a hosted persistent version, the natural next step is a database for complet
 
 React, Vite, Socket.IO, Express, chess.js, and Lucide provide the application infrastructure. Piece artwork is original inline SVG.
 
-The separate Stockfish process is provided unmodified by the `stockfish` npm package under GPL-3.0. See its included license and corresponding source: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish. Stockfish is never given to the piece agents as a move-selection tool. The app does not ship engine binaries to browsers. Preserve the engine's license and applicable source obligations if redistributing the engine.
+The separate Stockfish process is provided unmodified by the `stockfish` npm package under GPL-3.0. See its included license and corresponding source: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish. The server uses the top two engine suggestions to give a human with a promising move more time. Piece prompts exclude the engine analysis. The app does not ship engine binaries to browsers. Preserve the engine's license and applicable source obligations if redistributing the engine.
 
 ## Netlify deployment
 
@@ -118,3 +125,13 @@ From a linked Netlify CLI session, run `netlify deploy --prod --context producti
 The server is limited to one instance because rooms are held in memory. Rooms
 can be lost on restart or deploy. The optional `AI_GLOBAL_REQUEST_LIMIT` limits
 requests per server process and resets when that process restarts.
+
+## Analytics
+
+The production site loads Google Analytics only after a visitor opts in. Visitors can change their choice in the footer. Local and preview builds skip tracking. The app reports a fixed homepage URL, omits the referrer and sends only predefined event names.
+
+- `intro_open` and `walkthrough_open` count video selections. They do not measure watch time.
+- `match_start` and `match_finish` count transitions seen by consenting browsers. Several visitors can observe the same game.
+- `review_open` counts visits to the post-game review.
+
+The embedded YouTube player is a separate service and loads when someone opens Videos.
