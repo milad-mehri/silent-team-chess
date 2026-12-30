@@ -1,0 +1,891 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "effort": "none",
+    "solved": 12,
+    "total": 24,
+    "puzzleEstimate": 1307,
+    "calls": 38,
+    "errors": 0,
+    "waits": 1,
+    "cost": 0.0066377,
+    "avgMs": 1000,
+    "rows": [
+      {
+        "id": "00EBZ",
+        "rating": 818,
+        "answers": [
+          "g3f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "00A5v",
+        "rating": 876,
+        "answers": [
+          "e7e5",
+          "e8e5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00GBX",
+        "rating": 862,
+        "answers": [
+          "d6f7",
+          "f7g5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00HIV",
+        "rating": 847,
+        "answers": [
+          "d2e4",
+          "d3e4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "003jb",
+        "rating": 1067,
+        "answers": [
+          "d4d5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "001wr",
+        "rating": 1033,
+        "answers": [
+          "d6d5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "0009B",
+        "rating": 1058,
+        "answers": [
+          "e2g4",
+          "d1g4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "002bK",
+        "rating": 1068,
+        "answers": [
+          "a3b5",
+          "e2f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "006HV",
+        "rating": 1132,
+        "answers": [
+          "b4c3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "007eS",
+        "rating": 1186,
+        "answers": [
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "001xl",
+        "rating": 1163,
+        "answers": [
+          "e7f7",
+          "f7f4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "005Bm",
+        "rating": 1284,
+        "answers": [
+          "h4g6",
+          "f6h8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "0000D",
+        "rating": 1460,
+        "answers": [
+          "f8e8"
+        ],
+        "solved": false
+      },
+      {
+        "id": "0008Q",
+        "rating": 1393,
+        "answers": [
+          "f5f7"
+        ],
+        "solved": false
+      },
+      {
+        "id": "000Zo",
+        "rating": 1350,
+        "answers": [
+          "e8e1",
+          "e1f1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000aY",
+        "rating": 1412,
+        "answers": [
+          "a5c3",
+          "c6e7"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Pw",
+        "rating": 1540,
+        "answers": [
+          "d4f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002Ua",
+        "rating": 1605,
+        "answers": [
+          "f6h4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "000Sa",
+        "rating": 1563,
+        "answers": [
+          "e4c2",
+          "c2b1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "002KJ",
+        "rating": 1575,
+        "answers": [
+          "f3e5",
+          "e2g4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00143",
+        "rating": 1829,
+        "answers": [
+          "d1d5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "001xO",
+        "rating": 1806,
+        "answers": [
+          "b6c5",
+          "c5d4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "003wQ",
+        "rating": 1895,
+        "answers": [
+          "f6d6",
+          "f8f1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "004BW",
+        "rating": 1703,
+        "answers": [
+          "d8e7",
+          "f6g8"
+        ],
+        "solved": true
+      }
+    ]
+  },
+  {
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "solved": 12,
+    "total": 24,
+    "puzzleEstimate": 1307,
+    "calls": 40,
+    "errors": 0,
+    "waits": 9,
+    "cost": 0.012515799999999997,
+    "avgMs": 3242,
+    "rows": [
+      {
+        "id": "00HIV",
+        "rating": 847,
+        "answers": [
+          "d2e4",
+          "d3e4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00A5v",
+        "rating": 876,
+        "answers": [
+          "e7e5",
+          "e8e5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00GBX",
+        "rating": 862,
+        "answers": [
+          "d6f7",
+          "f7g5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00EBZ",
+        "rating": 818,
+        "answers": [
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "0009B",
+        "rating": 1058,
+        "answers": [
+          "e2f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002bK",
+        "rating": 1068,
+        "answers": [
+          "a3b5",
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "003jb",
+        "rating": 1067,
+        "answers": [
+          "d4a4",
+          "a4b5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "001wr",
+        "rating": 1033,
+        "answers": [
+          "d6c5",
+          "c5c4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "005Bm",
+        "rating": 1284,
+        "answers": [
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "006HV",
+        "rating": 1132,
+        "answers": [
+          "b4b3",
+          "d1a1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "007eS",
+        "rating": 1186,
+        "answers": [
+          "f7f5",
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "001xl",
+        "rating": 1163,
+        "answers": [
+          "e7f7",
+          "f7f4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "0000D",
+        "rating": 1460,
+        "answers": [
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "000aY",
+        "rating": 1412,
+        "answers": [
+          "a5c3",
+          "c6e7"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Zo",
+        "rating": 1350,
+        "answers": [
+          "e8e1",
+          "e1f1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "0008Q",
+        "rating": 1393,
+        "answers": [
+          "f5e5",
+          "e5e6"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Pw",
+        "rating": 1540,
+        "answers": [
+          "d4e2",
+          "e2c3"
+        ],
+        "solved": true
+      },
+      {
+        "id": "002Ua",
+        "rating": 1605,
+        "answers": [
+          "f6h4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002KJ",
+        "rating": 1575,
+        "answers": [
+          "f3e5",
+          "e2g4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Sa",
+        "rating": 1563,
+        "answers": [
+          "e4c2",
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "00143",
+        "rating": 1829,
+        "answers": [
+          "d1d4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "004BW",
+        "rating": 1703,
+        "answers": [
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "003wQ",
+        "rating": 1895,
+        "answers": [
+          "wait"
+        ],
+        "solved": false
+      },
+      {
+        "id": "001xO",
+        "rating": 1806,
+        "answers": [
+          "b6c5",
+          "wait"
+        ],
+        "solved": false
+      }
+    ]
+  },
+  {
+    "model": "gpt-4o-mini",
+    "effort": "none",
+    "solved": 12,
+    "total": 24,
+    "puzzleEstimate": 1307,
+    "calls": 41,
+    "errors": 0,
+    "waits": 0,
+    "cost": 0.010324050000000001,
+    "avgMs": 1023,
+    "rows": [
+      {
+        "id": "00EBZ",
+        "rating": 818,
+        "answers": [
+          "g3f4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "00HIV",
+        "rating": 847,
+        "answers": [
+          "d2e4",
+          "d3e4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00GBX",
+        "rating": 862,
+        "answers": [
+          "d6f7",
+          "f7g5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00A5v",
+        "rating": 876,
+        "answers": [
+          "e7e5",
+          "e8e5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "003jb",
+        "rating": 1067,
+        "answers": [
+          "d4d5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "001wr",
+        "rating": 1033,
+        "answers": [
+          "d6c5",
+          "c5d5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "0009B",
+        "rating": 1058,
+        "answers": [
+          "e2g4",
+          "d1g4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "002bK",
+        "rating": 1068,
+        "answers": [
+          "a3b5",
+          "e2f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "007eS",
+        "rating": 1186,
+        "answers": [
+          "f7f6"
+        ],
+        "solved": false
+      },
+      {
+        "id": "006HV",
+        "rating": 1132,
+        "answers": [
+          "b4b3",
+          "d1a1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "001xl",
+        "rating": 1163,
+        "answers": [
+          "e7f7",
+          "f7f4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "005Bm",
+        "rating": 1284,
+        "answers": [
+          "h4g6",
+          "f6h8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "0008Q",
+        "rating": 1393,
+        "answers": [
+          "f5f7"
+        ],
+        "solved": false
+      },
+      {
+        "id": "000aY",
+        "rating": 1412,
+        "answers": [
+          "a5c3",
+          "c6e7"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Zo",
+        "rating": 1350,
+        "answers": [
+          "e8e1",
+          "e1f1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "0000D",
+        "rating": 1460,
+        "answers": [
+          "f8d8",
+          "f6d8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Pw",
+        "rating": 1540,
+        "answers": [
+          "d4f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002Ua",
+        "rating": 1605,
+        "answers": [
+          "f6e6"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002KJ",
+        "rating": 1575,
+        "answers": [
+          "f3e5",
+          "e2b5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "000Sa",
+        "rating": 1563,
+        "answers": [
+          "e4c2",
+          "c2b1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "003wQ",
+        "rating": 1895,
+        "answers": [
+          "f6f4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "00143",
+        "rating": 1829,
+        "answers": [
+          "d1h5",
+          "h5f7"
+        ],
+        "solved": false
+      },
+      {
+        "id": "004BW",
+        "rating": 1703,
+        "answers": [
+          "d8e7",
+          "f6g8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "001xO",
+        "rating": 1806,
+        "answers": [
+          "b6c5",
+          "c5d4"
+        ],
+        "solved": false
+      }
+    ]
+  },
+  {
+    "model": "gpt-5.4-nano",
+    "effort": "low",
+    "solved": 15,
+    "total": 24,
+    "puzzleEstimate": 1460,
+    "calls": 42,
+    "errors": 0,
+    "waits": 0,
+    "cost": 0.036891549999999995,
+    "avgMs": 3438,
+    "rows": [
+      {
+        "id": "00EBZ",
+        "rating": 818,
+        "answers": [
+          "g3f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "00HIV",
+        "rating": 847,
+        "answers": [
+          "d2e4",
+          "d3e4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00A5v",
+        "rating": 876,
+        "answers": [
+          "e7e5",
+          "e8e5"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00GBX",
+        "rating": 862,
+        "answers": [
+          "d6f7",
+          "f7h6"
+        ],
+        "solved": false
+      },
+      {
+        "id": "003jb",
+        "rating": 1067,
+        "answers": [
+          "d4d5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002bK",
+        "rating": 1068,
+        "answers": [
+          "a3b5",
+          "e2f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "0009B",
+        "rating": 1058,
+        "answers": [
+          "e2g4",
+          "d1g4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "001wr",
+        "rating": 1033,
+        "answers": [
+          "d6c5",
+          "c5c4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "007eS",
+        "rating": 1186,
+        "answers": [
+          "f7f5",
+          "f5e4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "005Bm",
+        "rating": 1284,
+        "answers": [
+          "h4g6",
+          "f6h8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "001xl",
+        "rating": 1163,
+        "answers": [
+          "e7f7",
+          "f7f4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "006HV",
+        "rating": 1132,
+        "answers": [
+          "b4b3",
+          "d1a1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "0008Q",
+        "rating": 1393,
+        "answers": [
+          "f5f7"
+        ],
+        "solved": false
+      },
+      {
+        "id": "0000D",
+        "rating": 1460,
+        "answers": [
+          "f8d8",
+          "f6d8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000aY",
+        "rating": 1412,
+        "answers": [
+          "a5c3",
+          "c6e7"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Zo",
+        "rating": 1350,
+        "answers": [
+          "e8e1",
+          "e1f1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Sa",
+        "rating": 1563,
+        "answers": [
+          "e4c2",
+          "c2b1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "000Pw",
+        "rating": 1540,
+        "answers": [
+          "d4f3"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002Ua",
+        "rating": 1605,
+        "answers": [
+          "f6g5"
+        ],
+        "solved": false
+      },
+      {
+        "id": "002KJ",
+        "rating": 1575,
+        "answers": [
+          "f3e5",
+          "e2g4"
+        ],
+        "solved": true
+      },
+      {
+        "id": "004BW",
+        "rating": 1703,
+        "answers": [
+          "d8e7",
+          "f6g8"
+        ],
+        "solved": true
+      },
+      {
+        "id": "001xO",
+        "rating": 1806,
+        "answers": [
+          "b6c5",
+          "c5b4"
+        ],
+        "solved": false
+      },
+      {
+        "id": "003wQ",
+        "rating": 1895,
+        "answers": [
+          "f6d6",
+          "f8f1"
+        ],
+        "solved": true
+      },
+      {
+        "id": "00143",
+        "rating": 1829,
+        "answers": [
+          "d1f3"
+        ],
+        "solved": false
+      }
+    ]
+  }
+]
