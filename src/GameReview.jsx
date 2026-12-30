@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
+import MoveAnnotation from "./MoveAnnotation";
 import { Chess } from "chess.js";
 import { Piece, boardThemes } from "./appearance";
 import { ChevronLeft, ChevronRight, X, MessageCircle } from "lucide-react";
 
-export default function GameReview({ game, appearance, labels, onClose }) {
-  const [index, setIndex] = useState(0);
+export default function GameReview({ game, appearance, labels, onClose, positionIndex, title = "Game review" }) {
+  const [localIndex, setIndex] = useState(0);
+  const index = positionIndex ?? localIndex;
   const [focus, setFocus] = useState(null);
   const [showSpeech, setShowSpeech] = useState(true);
   const history = game.history;
@@ -58,6 +60,7 @@ export default function GameReview({ game, appearance, labels, onClose }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [index, history.length]);
+  const last = history[index - 1];
   const next = history[index];
   const positionPieces =
     index === 0
@@ -89,7 +92,7 @@ export default function GameReview({ game, appearance, labels, onClose }) {
       return { p, slot };
     })
     .filter((b) => b.slot);
-  const bubbleSquare = selected?.from;
+
   return (
     <section
       className="review-page"
@@ -98,7 +101,7 @@ export default function GameReview({ game, appearance, labels, onClose }) {
       <div className="review-header">
         <div>
           <small>SILENT TEAM CHESS</small>
-          <h1>Game review</h1>
+          <h1>{title}</h1>
         </div>
         <button className="outline-button" onClick={onClose}>
           <X size={16} /> Close review
@@ -114,7 +117,7 @@ export default function GameReview({ game, appearance, labels, onClose }) {
                 const plan = active.find((p) => p.from === square);
                 return (
                   <div
-                    className={`review-square ${(r + f) % 2 ? "dark" : "light"} ${selected?.from === square ? "focused" : ""}`}
+                    className={`review-square ${(r + f) % 2 ? "dark" : "light"} ${last?.from === square ? "move-origin" : ""} ${last?.to === square ? "move-destination" : ""} ${selected?.from === square ? "focused" : ""}`}
                     key={square}
                   >
                     {piece && (
@@ -128,6 +131,7 @@ export default function GameReview({ game, appearance, labels, onClose }) {
                     )}
                     {f === 0 && <small className="rank">{8 - r}</small>}
                     {r === 7 && <small className="file">{"abcdefgh"[f]}</small>}
+                    {last?.to === square && <MoveAnnotation move={last} />}
                     {plan && (
                       <button
                         className="thought-dot"

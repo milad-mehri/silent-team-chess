@@ -1,3 +1,5 @@
+import MoveAnnotation from "./MoveAnnotation";
+import ProjectVideos from "./ProjectVideos";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
@@ -388,7 +390,7 @@ function App() {
   const teamTurn = mine?.color === game.turn;
   const teamName = mine?.color === "w" ? "White" : "Black";
   const humans = game.pieces.filter((p) => p.owner).length,
-    last = game.history.at(-1),
+    last = game.history[reviewIndex - 1],
     files = flipped ? "hgfedcba" : "abcdefgh",
     ranks = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const teamCount = (c) =>
@@ -454,6 +456,7 @@ function App() {
           </div>
           <nav>
             <button onClick={() => setModal("rules")}>How to play</button>
+            <button onClick={() => setModal("videos")}>Videos</button>
             <button onClick={openHistory}>History</button>
             <button onClick={() => setModal("appearance")}>
               <Palette size={17} />
@@ -641,6 +644,9 @@ function App() {
                               }
                             >
                               {p && <Piece type={p.type} color={p.color} />}{" "}
+                              {last?.to === sq && (reviewing || spectating) && (
+                                <MoveAnnotation move={last} />
+                              )}
                               {own && playing && !resigned && (
                                 <span className="board-you">YOU</span>
                               )}
@@ -1353,7 +1359,9 @@ function App() {
               >
                 <X size={20} />
               </button>
-              {["tutorial", "trailer"].includes(modal) ? (
+              {modal === "videos" ? (
+                <ProjectVideos />
+              ) : ["tutorial", "trailer"].includes(modal) ? (
                 <Tutorial
                   videoFirst={modal === "trailer"}
                   close={() => setModal(null)}
@@ -1476,14 +1484,6 @@ function App() {
                 <>
                   <div className="eyebrow">SILENT TEAM CHESS</div>
                   <h2>How to play</h2>
-                  {game.status === "lobby" && (
-                    <button
-                      className="outline-button"
-                      onClick={() => setModal("tutorial")}
-                    >
-                      Try a practice turn
-                    </button>
-                  )}
                   <ol className="rules">
                     <li>
                       <strong>Claim a single piece.</strong> Tap a piece on the

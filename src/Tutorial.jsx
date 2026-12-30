@@ -67,9 +67,6 @@ export default function Tutorial({ close, videoFirst }) {
               label="English"
             />
           </video>
-          <button className="primary full" onClick={() => go("queen")}>
-            Practice with the queen
-          </button>
         </>
       ) : (
         <>

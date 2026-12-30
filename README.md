@@ -1,6 +1,24 @@
-# Human Chess
+# Silent Team Chess
 
 A real-time team chess game. Each human owns one of the 32 original pieces. Empty seats are filled by independently acting AI. Teammates cannot chat; the first legal move received by the server takes the turn, and both teams share their own countdown clocks.
+
+## Project overview
+
+Silent Team Chess is a multiplayer chess variant built with React, Node.js and Socket.IO. Each participant controls one piece. Teammates cannot communicate, and the first legal move submitted ends the team's turn. Shared clocks make waiting a strategic decision. Hosts can fill open seats with independent OpenAI agents or free local bots.
+
+**Live application** [Silent Team Chess](https://silent-team-chess.netlify.app)
+
+### Videos
+
+- [One Piece. One Player. One Team. — 31-second introduction](https://www.youtube.com/watch?v=0NORjcfAy0o)
+- [Inside an Annotated Team Match — walkthrough](https://www.youtube.com/watch?v=P3TaJAmeyRg)
+
+### Engineering highlights
+
+- Real-time rooms, authenticated seat ownership, server-authoritative moves and shared countdowns.
+- Independent AI decisions with structured responses, cancellation, request limits and host-provided API keys.
+- Spectator analysis with Stockfish, move annotations, per-player statistics and local match history.
+- Responsive interface with customizable boards and pieces, plus reconnect and takeover flows.
 
 ## Run
 

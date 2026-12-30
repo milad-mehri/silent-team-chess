@@ -1505,3 +1505,36 @@ h1,
   font-weight: 400;
   line-height: 1.4;
 }
+.review-square.move-origin {
+  background: #d6d480;
+}
+.review-square.move-destination {
+  background: #f2d270;
+}
+.move-annotation {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  width: 37%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #4b8560;
+  border-radius: 50%;
+  font: 800 clamp(10px, 1.5vw, 18px)/1 "DM Sans Variable", sans-serif;
+  pointer-events: none;
+  z-index: 4;
+}
+.move-annotation.best { background: #307450; }
+.move-annotation.inaccuracy { background: #a87b1e; }
+.move-annotation.mistake { background: #d4722a; }
+.move-annotation.blunder { background: #d74034; }
+.review-square.move-destination .thought-dot {
+  top: auto;
+  bottom: 3px;
+}
+
+.project-videos iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.project-videos section { margin: 18px 0; }
+.project-videos h3, .project-videos p { margin: 6px 0; }

@@ -112,12 +112,9 @@ export default function Lobby({
           </li>
         </ol>
         <div className="lesson-entry">
-          <button onClick={() => setModal("trailer")}>
+          <button onClick={() => setModal("videos")}>
             <Play size={15} fill="currentColor" />
-            Watch · 30 sec
-          </button>
-          <button onClick={() => setModal("tutorial")}>
-            Try a practice turn <ArrowRight size={15} />
+            Watch videos
           </button>
         </div>
       </div>
