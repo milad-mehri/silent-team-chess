@@ -6,10 +6,9 @@
   NODE_VERSION = "24"
 
 [server]
-  path = "/socket.io/*"
   size = "small"
   region = "cmh"
-  includedFiles = ["node_modules/stockfish/index.js", "node_modules/stockfish/package.json", "node_modules/stockfish/bin/stockfish-19-lite-single.js", "node_modules/stockfish/bin/stockfish-19-lite-single.wasm"]
+  includedFiles = ["node_modules/stockfish/bin/stockfish-19-lite-single.js", "node_modules/stockfish/bin/stockfish-19-lite-single.wasm"]
 
 [server.scale]
   max = 1

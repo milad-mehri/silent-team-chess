@@ -12,7 +12,7 @@ export class SpectatorEngine {
     this.closed = false;
     this.child = spawn(
       process.execPath,
-      [require("stockfish").findEngine("lite-single")],
+      [require.resolve("stockfish/bin/stockfish-19-lite-single.js")],
       { stdio: ["pipe", "pipe", "pipe"] },
     );
     this.child.on("error", () => this.fail());
