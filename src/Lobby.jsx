@@ -7,6 +7,7 @@ import {
   Shuffle,
   ChevronDown,
 } from "lucide-react";
+import { ControlChoices } from "./PiecePicker";
 import { Piece } from "./appearance";
 
 export function Mascot() {
@@ -71,13 +72,14 @@ export default function Lobby({
   host,
   connected,
   mine,
+  owned,
+  openPicker,
   claim,
   name,
   setName,
   labels,
-  setModal,
   emit,
-  humans,
+  claimedCount,
   watching,
   onPlay,
 }) {
@@ -85,12 +87,12 @@ export default function Lobby({
   const [apiKey, setApiKey] = React.useState("");
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [starting, setStarting] = React.useState(false);
-  const needsKey = game.ai.mode === "openai" && humans < 32;
+  const needsKey = game.ai.mode === "openai" && claimedCount < 32;
   const available = game.pieces.filter((p) => !p.owner);
   const ready = !!mine || watching;
   const freeStart = needsKey && !apiKey.trim();
   const mode =
-    humans === 32
+    claimedCount === 32
       ? "All human"
       : game.ai.mode === "demo" || (host && freeStart && !settingsOpen)
         ? "Stockfish"
@@ -100,7 +102,7 @@ export default function Lobby({
   }, [connected]);
   const start = () => {
     if (!ready) {
-      setModal("pieces");
+      openPicker();
       return;
     }
     const options = { duration: game.duration / 1000 };
@@ -126,10 +128,10 @@ export default function Lobby({
     <section className="lobby">
       <div className="pitch">
         <Mascot />
-        <h1>One piece each.</h1>
+        <h1>Play as a team</h1>
         <p>
-          Play in silence. The first legal move takes the turn for your whole
-          team.
+          You and your teammates share a clock. No talking. The first move ends
+          your team’s turn.
         </p>
       </div>
       <div className="role-choice">
@@ -137,7 +139,7 @@ export default function Lobby({
           aria-pressed={!watching}
           onClick={() => {
             onPlay();
-            if (!mine) setModal("pieces");
+            if (!mine) openPicker();
           }}
         >
           <User size={17} />
@@ -186,34 +188,46 @@ export default function Lobby({
               <User size={15} /> <span>{name}</span> <b>Edit name</b>
             </button>
           )}
+          {!mine && (
+            <div className="first-choice">
+              <h2 className="control-heading">What will you control?</h2>
+              <ControlChoices onChoose={openPicker} />
+            </div>
+          )}
           {mine && (
-            <button className="choose" onClick={() => setModal("pieces")}>
+            <button className="choose" onClick={() => openPicker()}>
               <Piece color={mine.color} type={mine.type} />
               <span>
                 <b>
-                  {mine.color === "w" ? "White" : "Black"} {labels[mine.type]} ·{" "}
-                  {mine.id.toUpperCase()}
+                  {mine.color === "w" ? "White" : "Black"}{" "}
+                  {owned.length === 1
+                    ? labels[mine.type] + " · " + mine.id.toUpperCase()
+                    : mine.control === "type"
+                      ? labels[mine.type] + "s · " + owned.length
+                      : "· " + owned.length + " pieces"}
                 </b>
-                <small>Change piece</small>
+                <small>Change selection</small>
               </span>
               <ChevronDown size={19} />
             </button>
           )}
-          <div className="options">
-            {!mine && <span>Tap an open piece</span>}
-            <button
-              disabled={!available.length}
-              onClick={() =>
-                claim(available[Math.floor(Math.random() * available.length)])
-              }
-            >
-              <Shuffle size={15} />
-              Random piece
-            </button>
-          </div>
+          {!mine && (
+            <div className="options">
+              <span>Bots play untaken pieces</span>
+              <button
+                disabled={!available.length}
+                onClick={() =>
+                  claim(available[Math.floor(Math.random() * available.length)])
+                }
+              >
+                <Shuffle size={15} />
+                Random piece
+              </button>
+            </div>
+          )}
         </>
       )}
-      <div className="setup" id="match-settings">
+      <div className={ready ? "setup" : "setup choosing"} id="match-settings">
         <button
           className="settings-toggle"
           aria-expanded={settingsOpen}
@@ -243,7 +257,7 @@ export default function Lobby({
               </button>
             ))}
           </div>
-          {humans < 32 && (
+          {claimedCount < 32 && (
             <label className="bots">
               AI players
               <select
@@ -303,7 +317,7 @@ export default function Lobby({
               : starting
                 ? "Starting…"
                 : !ready
-                  ? "Choose my piece"
+                  ? "Choose pieces"
                   : !host
                     ? "Waiting for host"
                     : freeStart

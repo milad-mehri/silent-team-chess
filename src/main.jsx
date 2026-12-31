@@ -34,6 +34,7 @@ import "./style.css";
 import "./club.css";
 import "./tutorial.css";
 import Lobby from "./Lobby";
+import PiecePicker from "./PiecePicker";
 import GameReview, { ReviewDialogue } from "./GameReview";
 import { Chess } from "chess.js";
 import {
@@ -80,6 +81,7 @@ function App() {
     [selected, setSelected] = useState(null),
     [preview, setPreview] = useState(null),
     [modal, setModal] = useState(null),
+    [pickerMode, setPickerMode] = useState("single"),
     [inspectedId, setInspectedId] = useState(null),
     [copied, setCopied] = useState(false),
     [tab, setTab] = useState("activity"),
@@ -163,7 +165,11 @@ function App() {
         failed?.();
       } else done?.();
     });
-  const mine = game?.pieces.find((p) => p.owner === playerId),
+  const owned =
+    game?.pieces.filter((p) => playerId && p.owner === playerId) || [];
+  const living = owned.filter((p) => p.square);
+  const mine =
+      living.find((p) => p.square === selected) || living[0] || owned[0],
     spectating = !mine,
     host = game?.host === playerId,
     playing = game?.status === "playing";
@@ -178,16 +184,27 @@ function App() {
   useEffect(() => {
     if (reviewPage) track("review_open");
   }, [reviewPage]);
-  const claim = (p, displayName = name) => {
+  const openPicker = (mode = mine?.control || "single") => {
+    setPickerMode(mode);
+    setModal("pieces");
+  };
+  const claim = (p, displayName = name, mode = p?.control || "single", ids) => {
+    if (p && !playing && mode === "group" && !ids)
+      ids = owned.map((seat) => seat.id);
     const nextName = displayName.trim() || "Player";
-    emit("claim", { pieceId: p?.id || null, name: nextName }, () => {
-      if (!playing) {
-        setName(nextName);
-        localStorage.setItem("hc-name", nextName);
-      }
-      setModal(null);
-      setTab(p ? "activity" : "analysis");
-    });
+    emit(
+      "claim",
+      { pieceId: p?.id || null, name: nextName, mode, pieceIds: ids },
+      () => {
+        if (!playing) {
+          setName(nextName);
+          localStorage.setItem("hc-name", nextName);
+          if (p && p.color !== mine?.color) setFlipped(p.color === "b");
+        }
+        setModal(null);
+        setTab(p ? "activity" : "analysis");
+      },
+    );
   };
   const copy = async () => {
     try {
@@ -201,11 +218,11 @@ function App() {
   const cellClick = (sq) => {
     if (!playing || !mine?.square || game.resigned.includes(playerId)) return;
     const p = game.pieces.find((p) => p.square === sq);
-    if (p?.id === mine.id) {
+    if (p?.owner === playerId) {
       if (game.turn !== mine.color) return;
       setSelected(sq);
       setPreview(null);
-      emit("intent", {});
+      emit("intent", { from: sq });
       return;
     }
     if (selected && game.turn === mine.color) {
@@ -274,7 +291,8 @@ function App() {
     if (review !== null) setTab("analysis");
   }, [review]);
   useEffect(() => {
-    if (playing) setModal((prev) => (prev === "videos" ? null : prev));
+    if (playing)
+      setModal((prev) => (["videos", "pieces"].includes(prev) ? null : prev));
   }, [playing]);
   const lostPiece =
     playing && !!mine && !mine.square && !game.resigned.includes(playerId);
@@ -417,12 +435,22 @@ function App() {
   const legalFrom = (square) => game.legal.some((m) => m.from === square);
   const teamTurn = mine?.color === game.turn;
   const teamName = mine?.color === "w" ? "White" : "Black";
-  const humans = game.pieces.filter((p) => p.owner).length,
+  const claimedCount = game.pieces.filter((p) => p.owner).length,
+    humans = new Set(game.pieces.map((p) => p.owner).filter(Boolean)).size,
     last = game.history[reviewIndex - 1],
     files = flipped ? "hgfedcba" : "abcdefgh",
     ranks = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const teamCount = (c) =>
-    game.pieces.filter((p) => p.color === c && p.owner).length;
+    new Set(
+      game.pieces.filter((p) => p.color === c && p.owner).map((p) => p.owner),
+    ).size;
+  const botCount = (c) =>
+    game.pieces.filter(
+      (p) =>
+        p.color === c &&
+        p.square &&
+        (!p.owner || game.resigned.includes(p.owner)),
+    ).length;
   const stats = (c) => {
     const moves = game.history.filter((m) => m.color === c);
     return {
@@ -533,8 +561,12 @@ function App() {
                       <div>
                         <b>
                           {captured
-                            ? `Your ${labels[mine.type].toLowerCase()} was captured`
-                            : `${teamName} ${labels[mine.type]} on ${mine.square.toUpperCase()}`}
+                            ? owned.length > 1
+                              ? "All your pieces were captured"
+                              : `Your ${labels[mine.type].toLowerCase()} was captured`
+                            : living.length > 1 && !selected
+                              ? `${teamName} · ${living.length} pieces`
+                              : `${teamName} ${labels[mine.type]} on ${mine.square.toUpperCase()}`}
                         </b>
                         <span>
                           {captured
@@ -543,11 +575,17 @@ function App() {
                               : "No AI teammates left to take over. You can still follow the game."
                             : !teamTurn
                               ? "Opponent’s turn."
-                              : !legalFrom(mine.square)
-                                ? "A teammate needs to move."
-                                : selected
-                                  ? "Tap a highlighted square to move."
-                                  : "Your team’s turn. Tap your piece."}
+                              : selected &&
+                                  !legalFrom(selected) &&
+                                  living.some((p) => legalFrom(p.square))
+                                ? "This piece is blocked. Pick another."
+                                : !living.some((p) => legalFrom(p.square))
+                                  ? "A teammate needs to move."
+                                  : selected
+                                    ? "Tap a highlighted square to move."
+                                    : living.length > 1
+                                      ? "Tap any of your highlighted pieces."
+                                      : "Your team’s turn. Tap your piece."}
                         </span>
                       </div>
                       {captured && available.length > 0 && (
@@ -568,7 +606,7 @@ function App() {
                         {teamCount(flipped ? "w" : "b") === 1
                           ? "human"
                           : "humans"}{" "}
-                        · {16 - teamCount(flipped ? "w" : "b")} AI
+                        · {botCount(flipped ? "w" : "b")} AI
                       </span>
                     </div>
                     <button
@@ -653,7 +691,13 @@ function App() {
                               }
                               onClick={() => {
                                 if (game.status === "lobby") {
-                                  if (own) setModal("pieces");
+                                  if (
+                                    own ||
+                                    (mine &&
+                                      mine.control !== "single" &&
+                                      !p.owner)
+                                  )
+                                    openPicker();
                                   else if (p.owner) inspect(p);
                                   else claim(p);
                                 } else if (canTake) {
@@ -717,7 +761,7 @@ function App() {
                         {teamCount(flipped ? "b" : "w") === 1
                           ? "human"
                           : "humans"}{" "}
-                        · {16 - teamCount(flipped ? "b" : "w")} AI
+                        · {botCount(flipped ? "b" : "w")} AI
                       </span>
                     </div>
                     <span className="online">
@@ -736,13 +780,14 @@ function App() {
                         host,
                         connected,
                         mine,
+                        owned,
+                        openPicker,
                         claim,
                         name,
                         setName,
                         labels,
-                        setModal,
                         emit,
-                        humans,
+                        claimedCount,
                       }}
                     />
                   ) : (
@@ -788,7 +833,7 @@ function App() {
                       {playing && (resigned || !mine) && (
                         <div className="seat-card">
                           {resigned
-                            ? "You resigned. AI controls your piece."
+                            ? "You resigned. AI controls your pieces."
                             : "Spectating"}
                         </div>
                       )}
@@ -927,7 +972,7 @@ function App() {
                                           id,
                                           label:
                                             last.controller === "human"
-                                              ? `${labels[last.piece]} (human · ${last.name})`
+                                              ? last.name
                                               : `${labels[last.piece]} (AI)`,
                                           count: own.length,
                                           captures: own.filter(
@@ -1256,11 +1301,15 @@ function App() {
                               </span>
                             )}
                             {["w", "b"].map((c) => {
-                              const count = game.pieces.filter(
-                                (p) =>
-                                  p.color === c &&
-                                  game.resigned.includes(p.owner),
-                              ).length;
+                              const count = new Set(
+                                game.pieces
+                                  .filter(
+                                    (p) =>
+                                      p.color === c &&
+                                      game.resigned.includes(p.owner),
+                                  )
+                                  .map((p) => p.owner),
+                              ).size;
                               return (
                                 count > 0 && (
                                   <span key={c}>
@@ -1431,89 +1480,21 @@ function App() {
                   </div>
                 </>
               ) : modal === "pieces" ? (
-                <>
-                  <div className="eyebrow">PLAY</div>
-                  <h2>Choose your piece</h2>
-                  <p>
-                    Pick an open piece or tap a claimed one to see its player.
-                  </p>
-                  <label className="field-label">
-                    Your name
-                    <input
-                      value={name}
-                      maxLength={24}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your name"
-                    />
-                  </label>
-                  {mine && name.trim() !== mine.name && (
-                    <button
-                      className="outline-button"
-                      onClick={() => claim(mine)}
-                    >
-                      Save name
-                    </button>
-                  )}
-                  {["w", "b"].map((c) => (
-                    <div className="piece-team" key={c}>
-                      <div className="piece-team-title">
-                        <span
-                          className={`team-mark ${c === "w" ? "white" : "black"}`}
-                        />
-                        <strong>{c === "w" ? "White" : "Black"} team</strong>
-                        <span>{teamCount(c)} / 16 claimed</span>
-                      </div>
-                      <div className="seat-grid">
-                        {game.pieces
-                          .filter((p) => p.color === c)
-                          .sort(
-                            (a, b) =>
-                              (a.type === "p") - (b.type === "p") ||
-                              a.id.localeCompare(b.id),
-                          )
-                          .map((p) => (
-                            <button
-                              className={`${p.owner === playerId ? "claimed" : ""}`}
-                              key={p.id}
-                              data-taken={!!p.owner && p.owner !== playerId}
-                              onClick={() =>
-                                p.owner && p.owner !== playerId
-                                  ? inspect(p)
-                                  : claim(p)
-                              }
-                            >
-                              <Piece type={p.type} color={c} />
-                              <span>{labels[p.type]}</span>
-                              <small>
-                                {p.owner === playerId
-                                  ? "You"
-                                  : p.owner
-                                    ? p.name
-                                    : p.id.toUpperCase()}
-                              </small>
-                            </button>
-                          ))}
-                      </div>
-                    </div>
-                  ))}
-                  <p className="modal-footnote">
-                    <Eye size={14} />
-                    Just watching?{" "}
-                    <button onClick={() => claim(null)}>
-                      Join as a spectator
-                    </button>
-                  </p>
-                </>
+                <PiecePicker
+                  mode={pickerMode}
+                  changeMode={setPickerMode}
+                  {...{ game, owned, labels, claim, inspect, name, setName }}
+                />
               ) : modal === "rules" ? (
                 <>
                   <div className="eyebrow">SILENT TEAM CHESS</div>
                   <h2>How to play</h2>
                   <ol className="rules">
                     <li>
-                      <strong>Claim a single piece.</strong> Tap an open piece
-                      before the game starts. A person icon marks a claimed
-                      piece. Tap it to see who plays it. AI controls unclaimed
-                      pieces.
+                      <strong>Pick your pieces.</strong> Choose one piece, a mix
+                      of two to four, or every piece of one type on your side.
+                      Tap a person icon to see who plays that piece. Bots play
+                      the rest.
                     </li>
                     <li>
                       <strong>Keep your plans to yourself.</strong> There’s no
@@ -1521,8 +1502,8 @@ function App() {
                     </li>
                     <li>
                       <strong>The first legal move takes the turn.</strong>{" "}
-                      Select your piece and choose a highlighted square. The
-                      move plays immediately.
+                      Select any of your pieces and choose a highlighted square.
+                      The move plays immediately.
                     </li>
                     <li>
                       <strong>Watch your shared clock.</strong> Waiting for a
@@ -1530,8 +1511,9 @@ function App() {
                       match.
                     </li>
                     <li>
-                      <strong>Captured?</strong> Tap a + on your team to take
-                      over an available AI piece. The clock keeps running.
+                      <strong>Lost all your pieces?</strong> Tap a + on your
+                      team to take over an available AI piece. The clock keeps
+                      running.
                     </li>
                     <li>
                       <strong>Standard chess rules apply.</strong> Checkmate,

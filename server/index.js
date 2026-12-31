@@ -168,7 +168,9 @@ io.on("connection", (socket) => {
       }
     });
   handle("intent", (g, d) => {
-    const p = g.pieces.find((x) => x.owner === player);
+    const p = g.pieces.find(
+      (x) => x.owner === player && (d.from ? x.square === d.from : x.square),
+    );
     if (
       d.to &&
       !g.chess
@@ -193,7 +195,7 @@ io.on("connection", (socket) => {
     if (g.status === "finished") agents.stop(g);
   });
   handle("claim", (g, d) => {
-    claim(g, player, d.pieceId, d.name);
+    claim(g, player, d.pieceId, d.name, d.mode, d.pieceIds);
     if (g.status === "playing") bots(g);
   });
   handle("configure", (g, d) => {
@@ -250,6 +252,7 @@ io.on("connection", (socket) => {
       const old = g.pieces.find((x) => x.id === p.id);
       p.owner = old.owner;
       p.name = old.name;
+      if (old.owner) p.control = old.control;
     }
     Object.assign(g, next);
   });
@@ -300,7 +303,9 @@ if (process.env.NODE_ENV === "production") {
   app.use(vite.middlewares);
 }
 server.listen(Number(process.env.PORT) || 3000, "0.0.0.0", () =>
-  console.log(`Silent Team Chess is running at http://localhost:${server.address().port}`),
+  console.log(
+    `Silent Team Chess is running at http://localhost:${server.address().port}`,
+  ),
 );
 
 for (const signal of ["SIGINT", "SIGTERM"])

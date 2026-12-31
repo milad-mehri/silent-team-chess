@@ -200,3 +200,32 @@ test("captured players can take over only a free AI piece on their team", () => 
   assert.equal(g.status, "playing");
   move(g, "guest", "g8", "f6");
 });
+
+test("mixed selections are atomic and stay on one team", () => {
+  const g = createGame("ROOM", "host", demoAI);
+  claim(g, "one", "e2", "Alex", "group", ["e2", "g1"]);
+  claim(g, "two", "d2", "Mia");
+  for (const ids of [["e2", "d2"], ["e2", "e7"], ["e2", "e2"], ["a2", "b2", "c2", "e2", "f2"]])
+    assert.throws(() => claim(g, "one", ids[0], "Alex", "group", ids));
+  assert.throws(() => claim(g, "one", "e2", "Alex", "type"));
+  assert.deepEqual(g.pieces.filter(p => p.owner === "one").map(p => p.id), ["e2", "g1"]);
+  start(g, "host", 300);
+  move(g, "one", "g1", "f3");
+  play(g, "d7", "d5");
+  move(g, "one", "e2", "e4");
+  assert.equal(g.history[2].actorId, g.history[0].actorId);
+});
+
+test("a type claim covers one side and takeover requires losing every piece", () => {
+  const g = createGame("ROOM", "host", demoAI);
+  claim(g, "one", "e2", "Alex", "type");
+  const owned = g.pieces.filter(p => p.owner === "one");
+  assert.equal(owned.length, 8);
+  assert.ok(owned.every(p => p.color === "w" && p.type === "p"));
+  start(g, "host", 300);
+  for (const p of owned.slice(0, 7)) p.square = null;
+  assert.throws(() => claim(g, "one", "b1", "Alex"));
+  owned[7].square = null;
+  claim(g, "one", "b1", "Alex");
+  assert.deepEqual(g.pieces.filter(p => p.owner === "one").map(p => p.id), ["b1"]);
+});

@@ -1,3 +1,4 @@
+import { seatsFor } from "../shared/seats.js";
 import { Chess } from "chess.js";
 import { randomUUID } from "node:crypto";
 import { publicAIConfig, readAIConfig } from "./ai-config.js";
@@ -51,14 +52,22 @@ export function tick(g, now = Date.now()) {
     g.version++;
   }
 }
-export function claim(g, player, pieceId, name) {
+export function claim(
+  g,
+  player,
+  pieceId,
+  name,
+  mode = "single",
+  ids = [pieceId],
+) {
   const p = g.pieces.find((x) => x.id === pieceId);
   if (g.status !== "lobby") {
-    const old = g.pieces.find((x) => x.owner === player);
+    const owned = g.pieces.filter((x) => x.owner === player);
+    const old = owned[0];
     if (
       g.status !== "playing" ||
       !old ||
-      old.square ||
+      owned.some((x) => x.square) ||
       g.resigned.includes(player)
     )
       throw Error("Only captured players can take over a piece during play.");
@@ -66,25 +75,36 @@ export function claim(g, player, pieceId, name) {
       throw Error("Choose an available AI piece on your team.");
     p.owner = player;
     p.name = old.name;
-    old.owner = null;
-    old.name = null;
+    p.control = "single";
+    for (const seat of owned) {
+      seat.owner = null;
+      seat.name = null;
+      delete seat.control;
+    }
     g.intents = {};
     return;
   }
-  if (pieceId && !p) throw Error("That piece does not exist.");
-  if (p?.owner && p.owner !== player)
+  const chosen =
+    pieceId == null && Array.isArray(ids) && ids.length === 1 && ids[0] == null
+      ? []
+      : seatsFor(g.pieces, mode, ids);
+  if (chosen.some((seat) => seat.owner && seat.owner !== player))
     throw Error("That piece has already been claimed.");
-  for (const x of g.pieces)
-    if (x.owner === player) {
-      x.owner = null;
-      x.name = null;
+  const displayName =
+    String(name || "Player")
+      .trim()
+      .slice(0, 24) || "Player";
+  for (const seat of g.pieces) {
+    if (seat.owner === player) {
+      seat.owner = null;
+      seat.name = null;
+      delete seat.control;
     }
-  if (p) {
-    p.owner = player;
-    p.name =
-      String(name || "Player")
-        .trim()
-        .slice(0, 24) || "Player";
+  }
+  for (const seat of chosen) {
+    seat.owner = player;
+    seat.name = displayName;
+    seat.control = mode;
   }
 }
 export function start(g, player, duration) {

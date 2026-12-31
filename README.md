@@ -2,18 +2,30 @@
 
 [Play online](https://silent-team-chess.netlify.app) · [Watch the 30-second intro](https://youtu.be/0NORjcfAy0o) · [Watch the annotated match](https://youtu.be/DkNyVU_j6PQ)
 
-You control one chess piece. Your 15 teammates control the others. Nobody can talk, and **the first legal move takes the turn for the whole team**.
+You and your teammates share a chessboard and a clock. Each player chooses which pieces to control. Nobody can talk, and **the first legal move takes the turn for the whole team**.
 
 Imagine your knight can fork the king and a rook. A teammate moves a pawn first. Your chance is gone, and Black gets to respond. Next turn, do you move immediately or give someone else a chance? Every second comes off your team's clock.
 
+## What can you control?
+
+Players can mix these choices in the same room.
+
+| Mode | Example |
+| --- | --- |
+| One piece | Play the white knight on g1. |
+| 2–4 pieces | Pick a knight, a rook and a pawn on the same team. |
+| One type | Take both black rooks or all eight white pawns. The entire group must be open. |
+
 ## Play a first match
 
-1. Open the [game](https://silent-team-chess.netlify.app), pick a piece and share the room link with friends. Bots fill any open seats.
-2. Choose **Stockfish · free** to play without an API key. Choose **Spectate** to watch both teams instead.
-3. The host sets the clock and starts the match. Select your piece and tap a highlighted square to move immediately.
-4. If you get captured, take over an available bot on your side while play continues.
+1. Open the [game](https://silent-team-chess.netlify.app), choose what to play and share the room link with friends. Bots fill any open seats.
+2. Choose **Start with Stockfish** to play for free. Choose **Spectate** to watch both teams instead.
+3. The host sets the clock and starts the match. Select one of your pieces and tap a highlighted square to move immediately.
+4. If you lose all your pieces, take over an available bot on your side while play continues.
 
 In the scripted walkthrough, watch [Black’s queen overreach](https://youtu.be/DkNyVU_j6PQ?t=49), [White give the knight a second turn](https://youtu.be/DkNyVU_j6PQ?t=138) and [the team wait for mate](https://youtu.be/DkNyVU_j6PQ?t=223).
+
+The intro demonstrates the one-piece mode. All modes use the same team clock and first-move rule.
 
 ## Engineering highlights
 
@@ -51,9 +63,9 @@ Set `PORT` to change the server port. Production requires the Node server, inclu
 
 ## Rules and behavior
 
-- One person controls one original piece, including after promotion. Players claim seats before the game. After capture, they can switch to an available AI piece on their team.
+- The server reserves the entire selection together. A taken piece blocks the whole request. Promotion keeps the same owner. Once all your pieces are captured, you can take over one available bot on your team.
 - White moves first. Each team has 1, 3, 5, or 10 minutes, with no increment. The active team's clock keeps running while its players wait.
-- Select your piece and tap a legal destination. The move is submitted immediately unless you need to choose a promotion piece. The server validates ownership, chess legality, clock time, and turn version atomically.
+- Select one of your pieces and tap a legal destination. The move is submitted immediately unless you need to choose a promotion piece. The server validates ownership, chess legality, clock time, and turn version atomically.
 - Standard check, checkmate, stalemate, repetition, insufficient material, castling, en passant, and promotion are handled by chess.js. Castling carries the teammate-controlled rook along automatically.
 - Every OpenAI piece independently chooses to move or wait. After a wait it receives updated elapsed time and clocks, then makes a fresh decision. The first accepted legal submission wins the turn. AI pieces have no access to teammates' plans or spectator analysis.
 - A team's resignation requires the votes of every human on that team, including humans whose pieces were captured. A resigning human's piece passes to AI while waiting for the other votes. A team with zero humans never automatically resigns.
