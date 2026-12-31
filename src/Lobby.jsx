@@ -84,6 +84,7 @@ export default function Lobby({
   watching,
   onPlay,
 }) {
+  const [showModes, setShowModes] = React.useState(false);
   const [draftName, setDraftName] = React.useState(null);
   const [apiKey, setApiKey] = React.useState("");
   const [settingsOpen, setSettingsOpen] = React.useState(false);
@@ -152,11 +153,29 @@ export default function Lobby({
           Spectate
         </button>
       </div>
-      <div className="first-choice">
+      <div
+        className={mine && !showModes ? "first-choice compact" : "first-choice"}
+      >
+        {mine && host && (
+          <button
+            className="mode-summary"
+            aria-expanded={showModes}
+            onClick={() => setShowModes(!showModes)}
+          >
+            {control.title} per player{" "}
+            <span>{showModes ? "Close" : "Change mode"}</span>
+          </button>
+        )}
         {host ? (
           <>
             <h2 className="control-heading">Choose a mode for everyone</h2>
-            <ControlChoices mode={game.controlMode} onChoose={changeMode} />
+            <ControlChoices
+              mode={game.controlMode}
+              onChoose={(mode) => {
+                setShowModes(false);
+                changeMode(mode);
+              }}
+            />
           </>
         ) : (
           <div className="room-mode">

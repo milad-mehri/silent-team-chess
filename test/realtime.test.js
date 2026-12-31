@@ -88,11 +88,12 @@ test(
       );
       assert.match((await call(second, "controlMode", { mode: "type" })).error, /Only the host/);
       await call(admin, "controlMode", { mode: "group" });
-      assert.equal(second.state.controlMode, "group");
+      await until(second, state => state?.controlMode === "group");
       assert.ok((await call(second, "claim", { pieceId: "d2", mode: "single" })).error);
       await call(second, "claim", { pieceId: "d2", pieceIds: ["d2", "g1"] });
       assert.equal(second.state.pieces.filter(p => p.owner === b.playerId).length, 2);
       await call(admin, "controlMode", { mode: "single" });
+      await until(second, state => state?.controlMode === "single");
       assert.ok(second.state.pieces.every(p => !p.owner));
       await call(admin, "claim", { pieceId: "e2", name: "Admin" });
       await call(second, "claim", { pieceId: "d2", name: "Second" });
