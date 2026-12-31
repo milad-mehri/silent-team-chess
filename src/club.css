@@ -1693,6 +1693,10 @@ h1,
   .lobby .choose { padding: 6px 10px; }
   .lobby .name-button, .lobby .name-editor { order: -1; margin-top: 0; }
   .lobby:has(.choose) .name-button, .lobby:has(.choose) .name-editor { order: 0; margin: 8px 0 0; }
+  .lobby:has(.choose) .name-button { width: fit-content; max-width: 100%; min-height: 44px; }
+  .lobby:has(.choose) .name-button b { order: -1; flex-shrink: 0; }
+  .lobby:has(.choose) .name-editor button { order: -1; }
+  .lobby:has(.choose) .name-editor input { max-width: 50%; }
   .lobby .choosing .mobile-settings { margin-bottom: 16px; }
   main.lobby + .analytics-choice, main.lobby:has(.choosing) + .analytics-choice { padding-bottom: 90px; }
 }
