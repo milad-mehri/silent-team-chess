@@ -1213,7 +1213,7 @@ function App() {
                                               ? "No legal move yet"
                                               : "Own decision"}
                                           {p.nextCheckAt
-                                            ? ` · ${p.model === "Local demo" ? "acts" : "checks again"} in ${Math.max(0, Math.ceil((p.nextCheckAt - game.serverNow) / 1000))}s`
+                                            ? ` · ${p.model === "Stockfish" ? "acts" : "checks again"} in ${Math.max(0, Math.ceil((p.nextCheckAt - game.serverNow) / 1000))}s`
                                             : ""}
                                         </small>
                                       </div>

@@ -79,6 +79,7 @@ export class SpectatorEngine {
                   from: m.from,
                   to: m.to,
                   san: m.san,
+                  promotion: m.promotion,
                   depth: info.depth,
                   score: info.kind === "cp" ? info.value / 100 : null,
                   mate: info.kind === "mate" ? info.value : null,
@@ -95,10 +96,16 @@ export class SpectatorEngine {
       this.next();
     }
   }
-  analyze(fen, isCurrent = () => true) {
+  analyze(fen, isCurrent = () => true, searchMoves = []) {
     if (this.closed) return Promise.resolve(null);
     return new Promise((resolve) => {
-      this.queue.push({ fen, resolve, isCurrent, lines: new Map() });
+      this.queue.push({
+        fen,
+        resolve,
+        isCurrent,
+        searchMoves,
+        lines: new Map(),
+      });
       this.next();
     });
   }
@@ -116,7 +123,10 @@ export class SpectatorEngine {
       this.send("stop");
     }, 4000);
     this.send("position fen " + job.fen);
-    this.send("go movetime 500");
+    const restriction = job.searchMoves.length
+      ? " searchmoves " + job.searchMoves.join(" ")
+      : "";
+    this.send("go movetime 500" + restriction);
   }
   close() {
     this.send("quit");

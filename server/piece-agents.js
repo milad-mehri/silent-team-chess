@@ -67,6 +67,7 @@ export class PieceAgents {
     config,
     decide = createPieceDecider(config),
     onMove,
+    analyzeBots,
     onChange = () => {},
     now = Date.now,
     schedule = setTimeout,
@@ -77,6 +78,7 @@ export class PieceAgents {
       config,
       decide,
       onMove,
+      analyzeBots,
       onChange,
       now,
       schedule,
@@ -142,6 +144,10 @@ export class PieceAgents {
         session.agents.delete(id);
         game.plans = game.plans.filter((p) => p.pieceId !== id);
       }
+    if (game.ai.mode === "demo") {
+      this.stockfishTurn(session, pieces);
+      return;
+    }
     // Shuffle invocation order; no permanent piece receives queue priority.
     for (let i = pieces.length - 1; i > 0; i--) {
       const j = Math.floor(this.random() * (i + 1));
@@ -164,15 +170,11 @@ export class PieceAgents {
         );
       this.plan(game, piece, {
         status: "thinking",
-        commentary:
-          game.ai.mode === "demo"
-            ? "Local demo is choosing a move."
-            : "Looking at the board.",
-        model: game.ai.mode === "demo" ? "Local demo" : game.ai.model,
+        commentary: "Looking at the board.",
+        model: game.ai.model,
         nextCheckAt: null,
       });
-      if (game.ai.mode === "demo") this.demo(session, agent, piece);
-      else if (!game.chess.moves({ square: piece.square }).length) {
+      if (!game.chess.moves({ square: piece.square }).length) {
         this.plan(game, piece, {
           status: "blocked",
           commentary: "No legal moves. Waiting for the board to change.",
@@ -242,41 +244,108 @@ export class PieceAgents {
       );
     } else this.onMove(game, candidate, session.version);
   }
-  demo(session, agent, piece) {
-    const game = session.game,
-      moves = game.chess.moves({ square: piece.square, verbose: true });
-    if (!moves.length) {
-      this.plan(game, piece, {
-        status: "blocked",
-        commentary: "Local demo · no legal moves.",
-      });
+  engineFailed(game) {
+    const session = this.sessions.get(game.id);
+    if (!session?.agents.size || session.ranked) return;
+    game.ai.error = "Stockfish is unavailable. The clock is still running.";
+    game.ai.blocked = true;
+    this.stop(game);
+    this.onChange(game);
+  }
+  stockfishTurn(session, pieces) {
+    const { game, version } = session;
+    const signature = pieces.map((p) => p.id).join(",");
+    if (session.botSeats === signature && (session.ranked || session.search))
       return;
+    const squares = new Set(pieces.map((p) => p.square));
+    const moves = game.chess
+      .moves({ verbose: true })
+      .filter((m) => squares.has(m.from));
+    const eligible = new Map(moves.map((m) => [moveId(m), m]));
+    if (session.botSeats !== signature) {
+      session.botSeats = signature;
+      session.ranked = null;
+      session.search = null;
+      session.pending = false;
+      for (const agent of session.agents.values()) this.cancel(agent.timer);
     }
-    const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-    const score = (m) =>
-      (values[m.captured] || 0) * 3 +
-      (m.san.includes("+") ? 1.5 : 0) +
-      (m.promotion ? 10 : 0) +
-      (["d4", "e4", "d5", "e5"].includes(m.to) ? 1 : 0) +
-      this.random() * 3;
-    const selected = moves
-      .map((m) => ({ move: m, score: score(m) }))
-      .sort((a, b) => b.score - a.score)[0].move;
-    const delay = Math.max(
-      5000,
-      3500 + this.random() * 7000 - (selected.captured ? 1200 : 0),
-    );
-    this.plan(game, piece, {
-      status: "waiting",
-      to: selected.to,
-      san: selected.san,
-      commentary: "Local demo · heuristic choice, no model call.",
-      nextCheckAt: this.now() + delay,
-    });
-    agent.timer = this.schedule(() => {
-      if (!this.current(session, agent, piece)) return;
-      this.playAfterFloor(session, agent, piece, selected);
-    }, delay);
+    const mate = moves.find((m) => m.san.endsWith("#"));
+    const info = game.engineInfo?.version === version ? game.engineInfo : null;
+    const ranked = mate
+      ? [mate]
+      : (info?.suggestions || [])
+          .map((m) => eligible.get(moveId(m)))
+          .filter(Boolean);
+    if (!ranked.length && info && moves.length) {
+      const current = () =>
+        this.sessions.get(game.id) === session &&
+        game.status === "playing" &&
+        game.version === version &&
+        session.botSeats === signature;
+      const search = this.analyzeBots(game.chess.fen(), current, [
+        ...eligible.keys(),
+      ]);
+      session.search = search;
+      search.then((result) => {
+        if (!current()) return;
+        const choices = (result?.suggestions || [])
+          .map((m) => eligible.get(moveId(m)))
+          .filter(Boolean);
+        if (!choices.length) return this.engineFailed(game);
+        this.scheduleStockfish(session, pieces, moves, choices);
+      });
+    }
+    if (ranked.length || !moves.length)
+      this.scheduleStockfish(session, pieces, moves, ranked);
+    else if (!session.pending) {
+      session.pending = true;
+      this.scheduleStockfish(session, pieces, moves, []);
+    }
+  }
+  scheduleStockfish(session, pieces, moves, ranked) {
+    const { game } = session;
+    session.ranked = ranked.length || !moves.length ? ranked : null;
+    const plans = [];
+    for (const piece of pieces) {
+      let agent = session.agents.get(piece.id);
+      if (!agent) {
+        agent = { abort: new AbortController(), timer: null };
+        session.agents.set(piece.id, agent);
+      }
+      const index = ranked.findIndex((m) => m.from === piece.square);
+      const candidate = ranked[index];
+      const blocked = !moves.some((m) => m.from === piece.square);
+      const plan = {
+        pieceId: piece.id,
+        from: piece.square,
+        model: "Stockfish",
+        status: blocked ? "blocked" : "waiting",
+        commentary: blocked
+          ? "I have no legal moves."
+          : ranked.length
+            ? "I’ll leave this turn to a teammate."
+            : "Checking the position.",
+      };
+      if (candidate) {
+        const delay = Math.max(
+          0,
+          game.turnStarted + this.aiTurnFloor(game) + index * 1000 - this.now(),
+        );
+        plan.to = candidate.to;
+        plan.san = candidate.san;
+        plan.nextCheckAt = this.now() + delay;
+        plan.commentary = candidate.san.endsWith("#")
+          ? "I can finish with " + candidate.san
+          : "I’m ready to play " + candidate.san + ".";
+        agent.timer = this.schedule(
+          () => this.playAfterFloor(session, agent, piece, candidate),
+          delay,
+        );
+      }
+      plans.push(plan);
+    }
+    game.plans = plans;
+    this.onChange(game);
   }
   async think(session, agent, piece) {
     const game = session.game;

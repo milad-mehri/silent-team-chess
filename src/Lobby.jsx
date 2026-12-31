@@ -93,7 +93,7 @@ export default function Lobby({
     humans === 32
       ? "All human"
       : game.ai.mode === "demo" || (host && freeStart && !settingsOpen)
-        ? "Free bots"
+        ? "Stockfish"
         : "OpenAI";
   React.useEffect(() => {
     if (!connected) setStarting(false);
@@ -252,7 +252,7 @@ export default function Lobby({
                 onChange={(e) => emit("configure", { aiMode: e.target.value })}
               >
                 <option value="openai">OpenAI · paid</option>
-                <option value="demo">Local bots · free</option>
+                <option value="demo">Stockfish · free</option>
               </select>
             </label>
           )}
@@ -307,7 +307,7 @@ export default function Lobby({
                   : !host
                     ? "Waiting for host"
                     : freeStart
-                      ? "Start with free bots"
+                      ? "Start with Stockfish"
                       : mine
                         ? "Start match"
                         : "Start & watch"}

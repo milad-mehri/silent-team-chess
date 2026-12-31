@@ -419,3 +419,50 @@ test("the mating rook wins after the delay even if its model waits and its teamm
   assert.equal(g.status, "finished");
   agents.close();
 });
+
+test("Stockfish bots wait for a human option and search only their own moves", async () => {
+  const { g, clock } = fixture(["a2"], { mode: "demo" });
+  g.engineInfo = {
+    version: g.version,
+    suggestions: [
+      { from: "e2", to: "e4" },
+      { from: "d2", to: "d4" },
+      { from: "g1", to: "f3" },
+    ],
+  };
+  const agents = controller(g, clock, () => assert.fail("Unexpected model call"), {
+    analyzeBots: async (fen, current, moves) => {
+      assert.equal(fen, g.chess.fen());
+      assert.deepEqual(moves.sort(), ["a2a3", "a2a4"]);
+      return { suggestions: [{ from: "a2", to: "a4" }] };
+    },
+  });
+  agents.sync(g);
+  await clock.advance(9999);
+  assert.equal(g.history.length, 0);
+  await clock.advance(1);
+  assert.equal(g.history[0].san, "a4");
+  assert.equal(g.ai.requests, 0);
+  agents.close();
+});
+
+test("Stockfish bots take immediate mates after the five-second delay", async () => {
+  for (const [fen, mate] of [
+    ["6k1/R7/8/8/8/8/8/1R4K1 w - - 0 1", "Rb8#"],
+    ["6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "Ra8#"],
+  ]) {
+    const { g, clock } = fixture([], { mode: "demo" });
+    g.chess = new Chess(fen);
+    g.pieces = g.chess.board().flat().filter(Boolean).map(p => ({
+      ...p, id: p.square, owner: null,
+    }));
+    const agents = controller(g, clock, () => assert.fail("Unexpected model call"));
+    agents.sync(g);
+    await clock.advance(4999);
+    assert.equal(g.history.length, 0);
+    await clock.advance(1);
+    assert.equal(g.history[0].san, mate);
+    assert.equal(g.result.reason, "Checkmate");
+    agents.close();
+  }
+});

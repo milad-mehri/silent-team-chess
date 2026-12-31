@@ -1,0 +1,249 @@
+[
+  [
+    [
+      0,
+      3.5,
+      "In Silent Team Chess, every piece has its own player."
+    ],
+    [
+      3.6,
+      6.8,
+      "You control just one piece, and nobody can talk."
+    ],
+    [
+      7,
+      10.3,
+      "The first teammate to move ends the turn."
+    ],
+    [
+      10.5,
+      14.4,
+      "Watch White's clock. Everyone on that side shares it."
+    ],
+    [
+      14.6,
+      18.7,
+      "Five seconds go by, and the pawn steps forward. Now Black's clock runs."
+    ]
+  ],
+  [
+    [
+      0,
+      4.4,
+      "Black answers with a pawn. White's knight comes out."
+    ],
+    [
+      4.6,
+      9.2,
+      "Now imagine you're Black's knight. You want to develop, but the queen moves first."
+    ],
+    [
+      9.4,
+      13.8,
+      "That's your chance gone. You have to wait for Black's next turn."
+    ],
+    [
+      14,
+      18.8,
+      "White brings out a second knight. And there goes Black's queen again."
+    ]
+  ],
+  [
+    [
+      0,
+      4.4,
+      "White's pawn takes the center. Black's queen goes hunting."
+    ],
+    [
+      4.5,
+      9,
+      "The bishop comes out, and the queen grabs a pawn on G two."
+    ],
+    [
+      9.2,
+      13.8,
+      "Look at that red blunder label. The queen is far from home."
+    ],
+    [
+      14,
+      18.7,
+      "White's rook attacks her, and she slips away to H three."
+    ]
+  ],
+  [
+    [
+      0,
+      4.6,
+      "White's bishop comes out. The queen retreats to H five."
+    ],
+    [
+      4.8,
+      9.2,
+      "White's knight moves, and Black's pawn attacks the bishop."
+    ],
+    [
+      9.4,
+      13.7,
+      "Now look at White's other bishop, down on E two."
+    ],
+    [
+      14,
+      18.8,
+      "It can take the queen. But the rest of White has to spot that and hold still."
+    ]
+  ],
+  [
+    [
+      0,
+      4.4,
+      "Five seconds gone. Anyone on White could still move first."
+    ],
+    [
+      4.5,
+      9.4,
+      "Ten seconds now. There's a price for waiting, but this time it pays off."
+    ],
+    [
+      9.6,
+      13.2,
+      "The bishop takes the queen!"
+    ],
+    [
+      13.4,
+      18.8,
+      "Black takes the other bishop. White gives check, and the king takes back."
+    ]
+  ],
+  [
+    [
+      0,
+      4.3,
+      "White's knight comes back. Finally, Black develops a knight."
+    ],
+    [
+      4.5,
+      9.3,
+      "Another check from White. Watch how the king has to respond."
+    ],
+    [
+      9.5,
+      13.4,
+      "When you're in check, only moves that save the king count."
+    ],
+    [
+      13.6,
+      18.8,
+      "The king retreats. White's other knight jumps to D five."
+    ]
+  ],
+  [
+    [
+      0,
+      4.2,
+      "Black takes a pawn. Now the knight jumps to C seven."
+    ],
+    [
+      4.4,
+      8.9,
+      "That's a fork. The king and the rook are both under attack."
+    ],
+    [
+      9,
+      13.4,
+      "The king steps away. Can White's teammates leave the knight alone?"
+    ],
+    [
+      13.6,
+      18.8,
+      "They do. The knight takes the rook. Black's other rook comes out."
+    ]
+  ],
+  [
+    [
+      0,
+      4.4,
+      "White has a big lead, but every turn still costs time."
+    ],
+    [
+      4.5,
+      9.2,
+      "Say you're a pawn. You've waited five seconds and nobody's moved."
+    ],
+    [
+      9.3,
+      13.7,
+      "Do you spend another five hoping the queen sees something better?"
+    ],
+    [
+      13.9,
+      18.8,
+      "Here the pawns get moving, and White's queen joins the attack."
+    ]
+  ],
+  [
+    [
+      0,
+      4.4,
+      "Black checks. White's king steps aside, and Black's king moves too."
+    ],
+    [
+      4.6,
+      9.3,
+      "White's queen heads to B three. Black's rook comes across."
+    ],
+    [
+      9.5,
+      13.6,
+      "Notice that each team gets just one move, even with all those players."
+    ],
+    [
+      13.8,
+      18.8,
+      "White's rook takes the open file. Black takes a pawn."
+    ]
+  ],
+  [
+    [
+      0,
+      4.3,
+      "The queen takes the bishop with check. Black blocks with a pawn."
+    ],
+    [
+      4.5,
+      9.1,
+      "White's rook takes on C eight. Black's rook swings down the board."
+    ],
+    [
+      9.3,
+      13.6,
+      "White's queen comes back to C four. The rook gives check."
+    ],
+    [
+      13.8,
+      18.8,
+      "White's king steps to C one. Black pushes a pawn."
+    ]
+  ],
+  [
+    [
+      0,
+      4.4,
+      "White's queen reaches C six. Black gives one last check."
+    ],
+    [
+      4.5,
+      9.2,
+      "A pawn takes the rook. Black pushes forward, and now look at the queen."
+    ],
+    [
+      9.3,
+      13.5,
+      "White has a winning move. Everyone else just needs to wait."
+    ],
+    [
+      13.7,
+      18.8,
+      "Queen to E six. Checkmate. One player makes the move. The whole team wins."
+    ]
+  ]
+]

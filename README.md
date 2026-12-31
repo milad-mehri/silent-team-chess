@@ -9,7 +9,7 @@ Imagine your knight can fork the king and a rook. A teammate moves a pawn first.
 ## Play a first match
 
 1. Open the [game](https://silent-team-chess.netlify.app), pick a piece and share the room link with friends. Bots fill any open seats.
-2. Choose **Local bots · free** to play without an API key. Choose **Spectate** to watch both teams instead.
+2. Choose **Stockfish · free** to play without an API key. Choose **Spectate** to watch both teams instead.
 3. The host sets the clock and starts the match. Select your piece and tap a highlighted square to move immediately.
 4. If you get captured, take over an available bot on your side while play continues.
 
@@ -45,7 +45,7 @@ npm run build
 npm start
 ```
 
-The host enters an OpenAI API key in the lobby for each paid match. The server holds it in memory for that match only. To play without an API key, the admin can explicitly choose **Local bots · free**; that mode uses the original heuristic pieces and is labeled as a demo throughout. There is no automatic substitution when OpenAI fails. A match with all 32 pieces human-controlled can start without a key.
+The host enters an OpenAI API key in the lobby for each paid match. The server holds it in memory for that match only. To play without an API key, the admin can explicitly choose **Stockfish · free**; Stockfish ranks the legal moves for the team. Only bots that own a suggested move can play it. If all three suggestions belong to humans, Stockfish searches just the bots’ legal moves. Bots wait at least five seconds, or ten when a human owns one of the top two suggestions. There is no automatic substitution when OpenAI fails. A match with all 32 pieces human-controlled can start without a key.
 
 Set `PORT` to change the server port. Production requires the Node server, including WebSocket support; a static-only host is insufficient.
 
@@ -85,7 +85,7 @@ Configuration in `.env`:
 | `AI_MAX_CONCURRENT`        | `16`         | Maximum simultaneous model calls across all rooms                 |
 | `AI_MAX_REQUESTS_PER_GAME` | `2000`       | Hard limit on started API calls per match                         |
 | `AI_REQUEST_TIMEOUT_MS`    | `15000`      | Timeout for one model request; automatic SDK retries are disabled |
-| `AI_DEFAULT_MODE`          | `openai`     | Use `demo` only to explicitly default to heuristic pieces         |
+| `AI_DEFAULT_MODE`          | `openai`     | Use `demo` only to default to free Stockfish bots         |
 
 Each active piece can make multiple paid requests per turn. The UI shows started calls and reported tokens. Cancelled, failed, or incomplete requests may still incur usage that the app cannot fully report; use the API provider's usage dashboard for billing. Per-game counters reset for a new match. Adding a real API key enables paid requests only when a match is started. The npm test suite uses only simulated model responses. The optional benchmarks use a separate OPENAI_API_KEY environment variable and send paid requests. Run `node test/mate-benchmark.js` to compare raw model decisions on mate in one. The server checks legal move notation for mate after each model decision. OpenAI agents normally wait at least five seconds, or ten when a human owns one of the top two suggested moves.
 
@@ -97,7 +97,7 @@ Use the palette icon in the navigation bar to choose **Club**, **Classic**, or *
 
 Spectators receive each AI piece's explicitly returned status, tentative candidate, next reconsideration time, human destination previews, and Stockfish's top three candidate moves. Human thoughts are not knowable: the interface reports selected actions only. Players do not receive these plans or move suggestions from the server. Spectator integrity relies on people not sharing insights outside the app.
 
-Stockfish runs in a separate server process using the lite single-threaded build and the standard UCI protocol, with a 500 ms analysis budget per position. Analysis is serialized across rooms. Stale queued requests are skipped. While analysis is pending or unavailable, the UI explicitly labels a lightweight heuristic fallback. Engine recommendations are finite-search estimates, not a guarantee of mathematically optimal play.
+Stockfish runs in a separate server process using the lite single-threaded build and the standard UCI protocol, with a 500 ms budget per search. Analysis is serialized across rooms. Stale queued requests are skipped. While analysis is pending or unavailable, the UI explicitly labels a lightweight heuristic fallback. Engine recommendations are finite-search estimates, not a guarantee of mathematically optimal play.
 
 The statistics panel shows move counts, captures, team turn times, and individual contributions. When both adjacent positions have engine evaluations, a move receives an estimated loss in pawn units. Lower average loss is better; unassessed moves and mate evaluations are excluded. Team waiting time is not a measurement of how long a specific person thought. These descriptive metrics are not a skill rating.
 
@@ -113,7 +113,7 @@ For a hosted persistent version, the natural next step is a database for complet
 
 React, Vite, Socket.IO, Express, chess.js, and Lucide provide the application infrastructure. Piece artwork is original inline SVG.
 
-The separate Stockfish process is provided unmodified by the `stockfish` npm package under GPL-3.0. See its included license and corresponding source: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish. The server uses the top two engine suggestions to give a human with a promising move more time. Piece prompts exclude the engine analysis. The app does not ship engine binaries to browsers. Preserve the engine's license and applicable source obligations if redistributing the engine.
+The separate Stockfish process is provided unmodified by the `stockfish` npm package under GPL-3.0. See its included license and corresponding source: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish. Free bots use Stockfish for move selection. The server uses the top two engine suggestions to give a human with a promising move more time. Piece prompts exclude the engine analysis. The app does not ship engine binaries to browsers. Preserve the engine's license and applicable source obligations if redistributing the engine.
 
 ## Netlify deployment
 

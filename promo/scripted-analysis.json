@@ -1,0 +1,332 @@
+[
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e2e4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e7e5",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "g1f3",
+    "depth": 15
+  },
+  {
+    "quality": "Mistake",
+    "loss": 101,
+    "best": "b8c6",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "b1c3",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 259,
+    "best": "b8c6",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 336,
+    "best": "f3e5",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 515,
+    "best": "e5d4",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 301,
+    "best": "h2h3",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 289,
+    "best": "d7d6",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h1g1",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "g2h3",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 286,
+    "best": "g1g3",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 415,
+    "best": "d7d6",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "f3h4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h7h6",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e2h5",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h6g5",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h5f7",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e8f7",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h4f3",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 4,
+    "best": "f8e7",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "f3g5",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "f7e8",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c3d5",
+    "depth": 15
+  },
+  {
+    "quality": "Inaccuracy",
+    "loss": 55,
+    "best": "f8b4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "d5c7",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e8d8",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c7a8",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h8h4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c2c3",
+    "depth": 15
+  },
+  {
+    "quality": "Inaccuracy",
+    "loss": 60,
+    "best": "b7b6",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c3d4",
+    "depth": 15
+  },
+  {
+    "quality": "Mistake",
+    "loss": 107,
+    "best": "f8b4",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 0,
+    "best": "d1a4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "f8b4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e1d1",
+    "depth": 15
+  },
+  {
+    "quality": "Mistake",
+    "loss": 238,
+    "best": "c8b7",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c2b3",
+    "depth": 15
+  },
+  {
+    "quality": "Inaccuracy",
+    "loss": 67,
+    "best": "f6e8",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 0,
+    "best": "b3b4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "e5d4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "b3b4",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "d7d6",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c1c8",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h6h3",
+    "depth": 15
+  },
+  {
+    "quality": "Blunder",
+    "loss": 1008,
+    "best": "g5h3",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "h3d3",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 0,
+    "best": "c4d3",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 0,
+    "best": "d3d1",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 0,
+    "best": "c4b4",
+    "depth": 15
+  },
+  {
+    "quality": "Good",
+    "loss": 0,
+    "best": "d3d1",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "b2c3",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "d4d3",
+    "depth": 15
+  },
+  {
+    "quality": "Best",
+    "loss": 0,
+    "best": "c6e6",
+    "depth": 15
+  }
+]

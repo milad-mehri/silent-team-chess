@@ -28,7 +28,11 @@ function analyzeRoom(g) {
       () => g.version === version && g.status === "playing",
     )
     .then((result) => {
-      if (!result || g.version !== version || g.status !== "playing") return;
+      if (g.version !== version || g.status !== "playing") return;
+      if (!result?.suggestions.length) {
+        if (g.ai.mode === "demo") agents.engineFailed(g);
+        return;
+      }
       g.engineInfo = { ...result, version };
       const last = g.history.at(-1);
       if (last?.engineBefore != null && result.score != null)
@@ -36,6 +40,7 @@ function analyzeRoom(g) {
           0,
           (last.engineBefore + result.score) / 100,
         );
+      if (g.ai.mode === "demo") agents.sync(g);
       broadcast(g);
     });
 }
@@ -72,6 +77,7 @@ const broadcast = (g) => {
 const matchDeciders = new WeakMap();
 const agents = new PieceAgents({
   config: aiConfig,
+  analyzeBots: (fen, current, moves) => engine.analyze(fen, current, moves),
   decide(observation, options, game) {
     const decide = matchDeciders.get(game);
     if (!decide) throw Error("No match API key.");
