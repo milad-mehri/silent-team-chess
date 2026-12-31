@@ -7,7 +7,7 @@ import {
   Shuffle,
   ChevronDown,
 } from "lucide-react";
-import { ControlChoices } from "./PiecePicker";
+import { ControlChoices, modes } from "./PiecePicker";
 import { Piece } from "./appearance";
 
 export function Mascot() {
@@ -74,9 +74,10 @@ export default function Lobby({
   mine,
   owned,
   openPicker,
+  changeMode,
   claim,
   name,
-  setName,
+  rename,
   labels,
   emit,
   claimedCount,
@@ -87,6 +88,7 @@ export default function Lobby({
   const [apiKey, setApiKey] = React.useState("");
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [starting, setStarting] = React.useState(false);
+  const control = modes.find((m) => m.id === game.controlMode);
   const needsKey = game.ai.mode === "openai" && claimedCount < 32;
   const available = game.pieces.filter((p) => !p.owner);
   const ready = !!mine || watching;
@@ -150,6 +152,34 @@ export default function Lobby({
           Spectate
         </button>
       </div>
+      <div className="first-choice">
+        {host ? (
+          <>
+            <h2 className="control-heading">Choose a mode for everyone</h2>
+            <ControlChoices mode={game.controlMode} onChoose={changeMode} />
+          </>
+        ) : (
+          <div className="room-mode">
+            <b>{control.title} per player</b>
+            <span>
+              Host’s choice ·{" "}
+              {control.id === "type"
+                ? "For example, all 8 pawns"
+                : control.example}
+            </span>
+          </div>
+        )}
+        {!mine && !watching && !host && (
+          <button className="primary full pick-action" onClick={openPicker}>
+            {game.controlMode === "single"
+              ? "Pick a piece"
+              : game.controlMode === "group"
+                ? "Pick your pieces"
+                : "Pick a piece type"}
+            <ArrowRight size={18} />
+          </button>
+        )}
+      </div>
       {watching ? (
         <p className="watch-copy">
           Watch both teams and see what each bot plans to do.
@@ -163,11 +193,7 @@ export default function Lobby({
                 event.preventDefault();
                 const value = draftName.trim();
                 if (!value) return;
-                if (mine) claim(mine, value);
-                else {
-                  setName(value);
-                  localStorage.setItem("hc-name", value);
-                }
+                rename(value);
                 setDraftName(null);
               }}
             >
@@ -187,12 +213,6 @@ export default function Lobby({
             <button className="name-button" onClick={() => setDraftName(name)}>
               <User size={15} /> <span>{name}</span> <b>Edit name</b>
             </button>
-          )}
-          {!mine && (
-            <div className="first-choice">
-              <h2 className="control-heading">What will you control?</h2>
-              <ControlChoices onChoose={openPicker} />
-            </div>
           )}
           {mine && (
             <button className="choose" onClick={() => openPicker()}>
@@ -214,15 +234,19 @@ export default function Lobby({
           {!mine && (
             <div className="options">
               <span>Bots play untaken pieces</span>
-              <button
-                disabled={!available.length}
-                onClick={() =>
-                  claim(available[Math.floor(Math.random() * available.length)])
-                }
-              >
-                <Shuffle size={15} />
-                Random piece
-              </button>
+              {game.controlMode === "single" && (
+                <button
+                  disabled={!available.length}
+                  onClick={() =>
+                    claim(
+                      available[Math.floor(Math.random() * available.length)],
+                    )
+                  }
+                >
+                  <Shuffle size={15} />
+                  Random piece
+                </button>
+              )}
             </div>
           )}
         </>

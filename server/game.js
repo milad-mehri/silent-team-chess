@@ -22,6 +22,7 @@ export function createGame(id, host, ai = publicAIConfig(readAIConfig({}))) {
       .filter(Boolean)
       .map((p) => ({ ...p, id: p.square, owner: null, name: null })),
     status: "lobby",
+    controlMode: "single",
     duration: 300000,
     clocks: { w: 300000, b: 300000 },
     lastTick: Date.now(),
@@ -29,6 +30,7 @@ export function createGame(id, host, ai = publicAIConfig(readAIConfig({}))) {
     history: [],
     result: null,
     players: new Map(),
+    playerNames: new Map(),
     ai: { ...ai },
     agentMemory: new Map(),
     agentStyles: new Map(),
@@ -52,12 +54,47 @@ export function tick(g, now = Date.now()) {
     g.version++;
   }
 }
+export function playerName(g, player, requested) {
+  const saved = g.playerNames.get(player);
+  const value =
+    typeof requested === "string" ? requested.trim().slice(0, 24) : "";
+  if (saved && (!value || value === saved)) return saved;
+  const used = new Set(
+    [...g.playerNames]
+      .filter(([id]) => id !== player)
+      .map(([, name]) => name.toLowerCase()),
+  );
+  const base = value && value.toLowerCase() !== "player one" ? value : "Player";
+  let name = base;
+  let number = base === "Player" ? 1 : 2;
+  while (name === "Player" || used.has(name.toLowerCase())) {
+    const suffix = " " + number++;
+    name = base.slice(0, 24 - suffix.length) + suffix;
+  }
+  g.playerNames.set(player, name);
+  return name;
+}
+
+export function setControlMode(g, player, mode) {
+  if (player !== g.host) throw Error("Only the host can change the mode.");
+  if (g.status !== "lobby") throw Error("The mode is locked during play.");
+  if (!["single", "group", "type"].includes(mode))
+    throw Error("Choose a supported mode.");
+  if (g.controlMode === mode) return;
+  g.controlMode = mode;
+  for (const seat of g.pieces) {
+    seat.owner = null;
+    seat.name = null;
+    delete seat.control;
+  }
+}
+
 export function claim(
   g,
   player,
   pieceId,
   name,
-  mode = "single",
+  mode = g.controlMode,
   ids = [pieceId],
 ) {
   const p = g.pieces.find((x) => x.id === pieceId);
@@ -84,16 +121,15 @@ export function claim(
     g.intents = {};
     return;
   }
+  if (mode !== g.controlMode)
+    throw Error("The host chose a different mode. Pick again.");
   const chosen =
     pieceId == null && Array.isArray(ids) && ids.length === 1 && ids[0] == null
       ? []
       : seatsFor(g.pieces, mode, ids);
   if (chosen.some((seat) => seat.owner && seat.owner !== player))
     throw Error("That piece has already been claimed.");
-  const displayName =
-    String(name || "Player")
-      .trim()
-      .slice(0, 24) || "Player";
+  const displayName = playerName(g, player, name);
   for (const seat of g.pieces) {
     if (seat.owner === player) {
       seat.owner = null;
@@ -253,6 +289,7 @@ export function analysis(g) {
 export function snapshot(g) {
   return {
     id: g.id,
+    controlMode: g.controlMode,
     serverNow: Date.now(),
     ai: { ...g.ai },
     host: g.host,

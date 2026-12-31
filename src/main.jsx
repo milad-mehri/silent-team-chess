@@ -34,7 +34,7 @@ import "./style.css";
 import "./club.css";
 import "./tutorial.css";
 import Lobby from "./Lobby";
-import PiecePicker from "./PiecePicker";
+import PiecePicker, { modes } from "./PiecePicker";
 import GameReview, { ReviewDialogue } from "./GameReview";
 import { Chess } from "chess.js";
 import {
@@ -75,13 +75,13 @@ function App() {
   const [game, setGame] = useState(null),
     [connected, setConnected] = useState(false),
     [error, setError] = useState(""),
-    [name, setName] = useState(localStorage.getItem("hc-name") || "Player one"),
+    [name, setName] = useState(localStorage.getItem("hc-name") || ""),
     [reviewPage, setReviewPage] = useState(false),
     [review, setReview] = useState(null),
     [selected, setSelected] = useState(null),
     [preview, setPreview] = useState(null),
     [modal, setModal] = useState(null),
-    [pickerMode, setPickerMode] = useState("single"),
+    [nextMode, setNextMode] = useState(null),
     [inspectedId, setInspectedId] = useState(null),
     [copied, setCopied] = useState(false),
     [tab, setTab] = useState("activity"),
@@ -113,6 +113,7 @@ function App() {
           else {
             setError("");
             setPlayerId(r.playerId);
+            setName(r.name);
             const u = new URL(location.href);
             u.searchParams.set("room", r.room);
             history.replaceState({}, "", u);
@@ -158,12 +159,15 @@ function App() {
       setError("Browser storage is full. Export this match to keep it.");
     }
   }, [game?.status]);
+  useEffect(() => {
+    if (game?.yourName) setName(game.yourName);
+  }, [game?.yourName, game?.id]);
   const emit = (event, data = {}, done, failed) =>
     socket.emit(event, data, (r) => {
       if (r?.error) {
         setError(r.error);
         failed?.();
-      } else done?.();
+      } else done?.(r);
     });
   const owned =
     game?.pieces.filter((p) => playerId && p.owner === playerId) || [];
@@ -184,27 +188,40 @@ function App() {
   useEffect(() => {
     if (reviewPage) track("review_open");
   }, [reviewPage]);
-  const openPicker = (mode = mine?.control || "single") => {
-    setPickerMode(mode);
-    setModal("pieces");
+  const openPicker = () => setModal("pieces");
+  const changeMode = (mode) => {
+    if (mode === game.controlMode) return openPicker();
+    if (game.pieces.some((p) => p.owner)) {
+      setNextMode(mode);
+      setModal("change-mode");
+      return;
+    }
+    emit("controlMode", { mode }, openPicker);
   };
-  const claim = (p, displayName = name, mode = p?.control || "single", ids) => {
+  const claim = (p, displayName = name, mode = game.controlMode, ids) => {
     if (p && !playing && mode === "group" && !ids)
       ids = owned.map((seat) => seat.id);
-    const nextName = displayName.trim() || "Player";
+    const nextName = displayName.trim() || game.yourName;
     emit(
       "claim",
       { pieceId: p?.id || null, name: nextName, mode, pieceIds: ids },
-      () => {
+      (r) => {
         if (!playing) {
-          setName(nextName);
-          localStorage.setItem("hc-name", nextName);
+          setName(r.name);
+          if (nextName !== game.yourName)
+            localStorage.setItem("hc-name", nextName);
           if (p && p.color !== mine?.color) setFlipped(p.color === "b");
         }
         setModal(null);
         setTab(p ? "activity" : "analysis");
       },
     );
+  };
+  const rename = (value) => {
+    emit("rename", { name: value }, (r) => {
+      setName(r.name);
+      localStorage.setItem("hc-name", value);
+    });
   };
   const copy = async () => {
     try {
@@ -271,15 +288,20 @@ function App() {
     setModal("history");
   };
   const newRoom = () => {
-    socket.emit("join", { playerId: playerToken, name }, (r) => {
-      if (r.error) setError(r.error);
-      else {
-        setError("");
-        setPlayerId(r.playerId);
-        history.replaceState({}, "", `?room=${r.room}`);
-        setModal(null);
-      }
-    });
+    socket.emit(
+      "join",
+      { playerId: playerToken, name: localStorage.getItem("hc-name") },
+      (r) => {
+        if (r.error) setError(r.error);
+        else {
+          setError("");
+          setPlayerId(r.playerId);
+          setName(r.name);
+          history.replaceState({}, "", `?room=${r.room}`);
+          setModal(null);
+        }
+      },
+    );
   };
   useEffect(() => {
     if (game?.status === "finished") setTab("stats");
@@ -292,7 +314,9 @@ function App() {
   }, [review]);
   useEffect(() => {
     if (playing)
-      setModal((prev) => (["videos", "pieces"].includes(prev) ? null : prev));
+      setModal((prev) =>
+        ["videos", "pieces", "change-mode"].includes(prev) ? null : prev,
+      );
   }, [playing]);
   const lostPiece =
     playing && !!mine && !mine.square && !game.resigned.includes(playerId);
@@ -693,9 +717,7 @@ function App() {
                                 if (game.status === "lobby") {
                                   if (
                                     own ||
-                                    (mine &&
-                                      mine.control !== "single" &&
-                                      !p.owner)
+                                    (game.controlMode !== "single" && !p.owner)
                                   )
                                     openPicker();
                                   else if (p.owner) inspect(p);
@@ -782,9 +804,10 @@ function App() {
                         mine,
                         owned,
                         openPicker,
+                        changeMode,
                         claim,
                         name,
-                        setName,
+                        rename,
                         labels,
                         emit,
                         claimedCount,
@@ -1479,10 +1502,31 @@ function App() {
                     ))}
                   </div>
                 </>
+              ) : modal === "change-mode" ? (
+                <>
+                  <h2>
+                    Switch to {modes.find((m) => m.id === nextMode)?.title}?
+                  </h2>
+                  <p>Everyone will need to pick their pieces again.</p>
+                  <button
+                    className="primary full"
+                    onClick={() =>
+                      emit("controlMode", { mode: nextMode }, openPicker)
+                    }
+                  >
+                    Change mode
+                  </button>
+                  <button
+                    className="text-button full"
+                    onClick={() => setModal(null)}
+                  >
+                    Keep current mode
+                  </button>
+                </>
               ) : modal === "pieces" ? (
                 <PiecePicker
-                  mode={pickerMode}
-                  changeMode={setPickerMode}
+                  key={game.controlMode}
+                  mode={game.controlMode}
                   {...{ game, owned, labels, claim, inspect, name, setName }}
                 />
               ) : modal === "rules" ? (
@@ -1491,10 +1535,10 @@ function App() {
                   <h2>How to play</h2>
                   <ol className="rules">
                     <li>
-                      <strong>Pick your pieces.</strong> Choose one piece, a mix
-                      of two to four, or every piece of one type on your side.
-                      Tap a person icon to see who plays that piece. Bots play
-                      the rest.
+                      <strong>Pick your pieces.</strong> The host chooses a mode
+                      for everyone. Play one piece, two to four pieces, or all
+                      pieces of one type on your side. Tap a person icon to see
+                      who plays that piece. Bots play the rest.
                     </li>
                     <li>
                       <strong>Keep your plans to yourself.</strong> There’s no
@@ -1559,12 +1603,17 @@ function App() {
                     onClick={() =>
                       socket.emit(
                         "join",
-                        { room: joinCode, playerId: playerToken, name },
+                        {
+                          room: joinCode,
+                          playerId: playerToken,
+                          name: localStorage.getItem("hc-name"),
+                        },
                         (r) => {
                           if (r.error) setError(r.error);
                           else {
                             setError("");
                             setPlayerId(r.playerId);
+                            setName(r.name);
                             history.replaceState({}, "", `?room=${r.room}`);
                             setModal(null);
                           }

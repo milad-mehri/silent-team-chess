@@ -4,6 +4,8 @@ import { Server } from "socket.io";
 import { randomBytes, createHash } from "node:crypto";
 import {
   createGame,
+  playerName,
+  setControlMode,
   claim,
   start,
   move,
@@ -61,6 +63,7 @@ const broadcast = (g) => {
       g.status === "finished" || !g.pieces.some((x) => x.owner === p.id);
     io.to(sid).emit("state", {
       ...state,
+      yourName: g.playerNames.get(p.id),
       analysis: spectator
         ? {
             engine: g.engineInfo?.version === g.version,
@@ -107,7 +110,11 @@ io.on("connection", (socket) => {
       return;
     }
     if (current && room?.toUpperCase() === current.id) {
-      ack?.({ room: current.id, playerId: player });
+      ack?.({
+        room: current.id,
+        playerId: player,
+        name: current.playerNames.get(player),
+      });
       broadcast(current);
       return;
     }
@@ -150,9 +157,10 @@ io.on("connection", (socket) => {
       rooms.set(id, g);
     }
     current = g;
-    g.players.set(socket.id, { id: player, name });
+    const displayName = playerName(g, player, name);
+    g.players.set(socket.id, { id: player });
     socket.join(g.id);
-    ack?.({ room: g.id, playerId: player });
+    ack?.({ room: g.id, playerId: player, name: displayName });
     broadcast(g);
   });
   const handle = (event, fn) =>
@@ -161,7 +169,7 @@ io.on("connection", (socket) => {
         if (!current) throw Error("Join a room first.");
         fn(current, data || {});
         broadcast(current);
-        ack?.({ ok: true });
+        ack?.({ ok: true, name: current.playerNames.get(player) });
       } catch (e) {
         ack?.({ error: e.message });
         broadcast(current);
@@ -194,10 +202,16 @@ io.on("connection", (socket) => {
     vote(g, player, "draw");
     if (g.status === "finished") agents.stop(g);
   });
+  handle("rename", (g, d) => {
+    if (g.status !== "lobby") throw Error("Change your name before the match.");
+    const name = playerName(g, player, d.name);
+    for (const p of g.pieces) if (p.owner === player) p.name = name;
+  });
   handle("claim", (g, d) => {
     claim(g, player, d.pieceId, d.name, d.mode, d.pieceIds);
     if (g.status === "playing") bots(g);
   });
+  handle("controlMode", (g, d) => setControlMode(g, player, d.mode));
   handle("configure", (g, d) => {
     if (player !== g.host)
       throw Error("Only the host can set the clock or AI mode.");
@@ -248,8 +262,11 @@ io.on("connection", (socket) => {
       mode: g.ai.mode,
     });
     next.players = g.players;
+    next.controlMode = g.controlMode;
+    next.playerNames = g.playerNames;
     for (const p of next.pieces) {
       const old = g.pieces.find((x) => x.id === p.id);
+      if (old.control !== next.controlMode) continue;
       p.owner = old.owner;
       p.name = old.name;
       if (old.owner) p.control = old.control;

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Piece } from "./appearance";
 import { groupLimit } from "../shared/seats.js";
 
-const modes = [
+export const modes = [
   { id: "single", title: "One piece", example: "Just a knight", icons: "n" },
   { id: "group", title: "2–4 pieces", example: "Pick any mix", icons: "nr" },
   { id: "type", title: "One type", example: "All 8 pawns", icons: "ppp" },
@@ -39,7 +39,6 @@ export default function PiecePicker({
   owned,
   labels,
   mode,
-  changeMode,
   claim,
   inspect,
   name,
@@ -77,18 +76,6 @@ export default function PiecePicker({
   return (
     <div className="piece-picker">
       <h2>{title}</h2>
-      <ControlChoices
-        mode={mode}
-        onChoose={(next) => {
-          if (next === mode) return;
-          setIds(
-            owned[0]?.control === next && owned[0].color === color
-              ? owned.map((p) => p.id)
-              : [],
-          );
-          changeMode(next);
-        }}
-      />
       <div className="team-picker" role="group" aria-label="Choose a team">
         {["w", "b"].map((c) => (
           <button

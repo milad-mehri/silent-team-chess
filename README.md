@@ -2,13 +2,13 @@
 
 [Play online](https://silent-team-chess.netlify.app) · [Watch the 30-second intro](https://youtu.be/0NORjcfAy0o) · [Watch the annotated match](https://youtu.be/DkNyVU_j6PQ)
 
-You and your teammates share a chessboard and a clock. Each player chooses which pieces to control. Nobody can talk, and **the first legal move takes the turn for the whole team**.
+You and your teammates share a chessboard and a clock. The host sets the mode for the room. Each player chooses their pieces. Nobody can talk, and **the first legal move takes the turn for the whole team**.
 
 Imagine your knight can fork the king and a rook. A teammate moves a pawn first. Your chance is gone, and Black gets to respond. Next turn, do you move immediately or give someone else a chance? Every second comes off your team's clock.
 
 ## What can you control?
 
-Players can mix these choices in the same room.
+The host chooses one mode for everyone. Changing modes before a match clears all piece selections. Guests can choose their pieces within the current mode.
 
 | Mode | Example |
 | --- | --- |
@@ -18,7 +18,7 @@ Players can mix these choices in the same room.
 
 ## Play a first match
 
-1. Open the [game](https://silent-team-chess.netlify.app), choose what to play and share the room link with friends. Bots fill any open seats.
+1. Open the [game](https://silent-team-chess.netlify.app), choose a mode, pick your pieces and share the room link with friends. Bots fill any open seats.
 2. Choose **Start with Stockfish** to play for free. Choose **Spectate** to watch both teams instead.
 3. The host sets the clock and starts the match. Select one of your pieces and tap a highlighted square to move immediately.
 4. If you lose all your pieces, take over an available bot on your side while play continues.
@@ -49,7 +49,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:3000. The first visitor creates a room and becomes its admin. Choose a piece, share the room link, pick a time control, and start. Keep your seat unclaimed to spectate an all-AI match. Separate people should use separate browsers/devices (or browser profiles); tabs in the same browser share one identity. On a local network, friends can connect using the host machine's LAN address and port 3000; a localhost link only works on the host machine.
+Open http://localhost:3000. The first visitor creates a room and becomes its admin. Only the host can change the mode. Players receive unique names within the room and can edit them in the lobby. Choose a piece, share the room link, pick a time control, and start. Keep your seat unclaimed to spectate an all-AI match. Separate people should use separate browsers/devices (or browser profiles); tabs in the same browser share one identity. On a local network, friends can connect using the host machine's LAN address and port 3000; a localhost link only works on the host machine.
 
 ```sh
 npm test
@@ -63,7 +63,7 @@ Set `PORT` to change the server port. Production requires the Node server, inclu
 
 ## Rules and behavior
 
-- The server reserves the entire selection together. A taken piece blocks the whole request. Promotion keeps the same owner. Once all your pieces are captured, you can take over one available bot on your team.
+- The server checks the room mode and reserves the entire selection together. A taken piece blocks the whole request. Promotion keeps the same owner. Once all your pieces are captured, you can take over one available bot on your team.
 - White moves first. Each team has 1, 3, 5, or 10 minutes, with no increment. The active team's clock keeps running while its players wait.
 - Select one of your pieces and tap a legal destination. The move is submitted immediately unless you need to choose a promotion piece. The server validates ownership, chess legality, clock time, and turn version atomically.
 - Standard check, checkmate, stalemate, repetition, insufficient material, castling, en passant, and promotion are handled by chess.js. Castling carries the teammate-controlled rook along automatically.

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createGame,
   claim,
+  setControlMode,
   start,
   move,
   tick,
@@ -203,8 +204,9 @@ test("captured players can take over only a free AI piece on their team", () => 
 
 test("mixed selections are atomic and stay on one team", () => {
   const g = createGame("ROOM", "host", demoAI);
+  setControlMode(g, "host", "group");
   claim(g, "one", "e2", "Alex", "group", ["e2", "g1"]);
-  claim(g, "two", "d2", "Mia");
+  claim(g, "two", "d2", "Mia", "group", ["d2", "c2"]);
   for (const ids of [["e2", "d2"], ["e2", "e7"], ["e2", "e2"], ["a2", "b2", "c2", "e2", "f2"]])
     assert.throws(() => claim(g, "one", ids[0], "Alex", "group", ids));
   assert.throws(() => claim(g, "one", "e2", "Alex", "type"));
@@ -218,6 +220,7 @@ test("mixed selections are atomic and stay on one team", () => {
 
 test("a type claim covers one side and takeover requires losing every piece", () => {
   const g = createGame("ROOM", "host", demoAI);
+  setControlMode(g, "host", "type");
   claim(g, "one", "e2", "Alex", "type");
   const owned = g.pieces.filter(p => p.owner === "one");
   assert.equal(owned.length, 8);

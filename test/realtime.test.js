@@ -69,6 +69,13 @@ test(
         });
       const black = await connect(),
         c = await call(black, "join", { room: a.room, playerId: randomUUID() });
+      assert.deepEqual([a.name, b.name, c.name], ["Player 1", "Player 2", "Player 3"]);
+      const reconnect = await connect();
+      const samePlayer = await call(reconnect, "join", { room: a.room, playerId: aToken });
+      assert.equal(samePlayer.name, a.name);
+      reconnect.close();
+      assert.equal((await call(admin, "rename", { name: "Alex" })).name, "Alex");
+      assert.equal((await call(second, "rename", { name: "alex" })).name, "alex 2");
       const spectator = await connect();
       await call(spectator, "join", { room: a.room, playerId: randomUUID() });
       assert.equal(
@@ -79,6 +86,14 @@ test(
         (await call(admin, "join", { room: a.room, playerId: aToken })).room,
         a.room,
       );
+      assert.match((await call(second, "controlMode", { mode: "type" })).error, /Only the host/);
+      await call(admin, "controlMode", { mode: "group" });
+      assert.equal(second.state.controlMode, "group");
+      assert.ok((await call(second, "claim", { pieceId: "d2", mode: "single" })).error);
+      await call(second, "claim", { pieceId: "d2", pieceIds: ["d2", "g1"] });
+      assert.equal(second.state.pieces.filter(p => p.owner === b.playerId).length, 2);
+      await call(admin, "controlMode", { mode: "single" });
+      assert.ok(second.state.pieces.every(p => !p.owner));
       await call(admin, "claim", { pieceId: "e2", name: "Admin" });
       await call(second, "claim", { pieceId: "d2", name: "Second" });
       await call(black, "claim", { pieceId: "e7", name: "Black" });
@@ -96,6 +111,7 @@ test(
       await call(admin, "configure", { duration: 180, aiMode: "demo" });
       await until(spectator, (s) => s?.clocks.w === 180000);
       await call(admin, "start", { duration: 300 });
+      assert.match((await call(admin, "controlMode", { mode: "type" })).error, /locked/);
       const state = await until(spectator, (s) => s?.analysis?.engine === true);
       assert.ok(state.analysis.suggestions.length > 0);
       assert.ok(state.analysis.plans.length > 0);
