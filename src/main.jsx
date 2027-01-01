@@ -1505,7 +1505,7 @@ function App() {
               ) : modal === "change-mode" ? (
                 <>
                   <h2>
-                    Switch to {nextMode === "type" ? "one piece type" : `up to ${nextLimit} pieces`}?
+                    Switch to {modes.find((mode) => mode.id === nextMode)?.title}?
                   </h2>
                   <p>Everyone will need to pick their pieces again.</p>
                   <button

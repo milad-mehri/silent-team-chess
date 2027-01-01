@@ -1835,6 +1835,5 @@ h1,
 @media (min-width: 821px) {
   .sidebar { overflow-x: hidden; }
 }
-.flex-control { display: grid; gap: 8px; min-width: 0; }
 .piece-limit { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; }
 .piece-limit select { padding: 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }

@@ -163,7 +163,7 @@ export default function Lobby({
             aria-expanded={showModes}
             onClick={() => setShowModes(!showModes)}
           >
-            {game.controlMode === "type" ? "One type" : `Up to ${game.pieceLimit} piece${game.pieceLimit === 1 ? "" : "s"}`} per player{" "}
+            {control.title} per player{" "}
             <span>{showModes ? "Close" : "Change mode"}</span>
           </button>
         )}
@@ -172,7 +172,6 @@ export default function Lobby({
             <h2 className="control-heading">Choose a mode for everyone</h2>
             <ControlChoices
               mode={game.controlMode}
-              limit={game.pieceLimit}
               onChoose={(mode, limit) => {
                 setShowModes(false);
                 changeMode(mode, limit);
@@ -181,12 +180,10 @@ export default function Lobby({
           </>
         ) : (
           <div className="room-mode">
-            <b>{game.controlMode === "type" ? "One type" : `Up to ${game.pieceLimit} piece${game.pieceLimit === 1 ? "" : "s"}`} per player</b>
+            <b>{control.title} per player</b>
             <span>
               Host’s choice ·{" "}
-              {control.id === "type"
-                ? "For example, all 8 pawns"
-                : control.example}
+              {control.id === "group" ? `1–${game.pieceLimit} pieces on one team` : control.example}
             </span>
           </div>
         )}

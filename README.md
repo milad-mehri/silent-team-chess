@@ -8,17 +8,17 @@ Imagine your knight can fork the king and a rook. A teammate moves a pawn first.
 
 ## What can you control?
 
-The host sets the selection rules for everyone. In flexible mode, the host chooses a maximum of 1–16 pieces per player. Players can claim fewer than the maximum and must stay on one team. Changing the limit or mode in the lobby clears existing selections. Guests cannot change room settings.
+The host sets the selection rules for everyone. In Any pieces mode, each player can claim 1–16 pieces on one team. Changing the mode in the lobby clears existing selections. Guests cannot change room settings.
 
 | Mode | Example |
 | --- | --- |
-| One piece | Set the flexible limit to 1 and play the white knight on g1. |
-| Flexible pieces | The host sets a limit from 1 to 16 pieces per player. Players can mix pieces on one team or quickly select a type. |
+| 1 piece | Play the white knight on g1. |
+| Any pieces | Choose any mix of pieces on one team, up to all 16. |
 | One type | Take both black rooks or all eight white pawns. The entire group must be open. |
 
 ## Play a first match
 
-1. Open the [game](https://silent-team-chess.netlify.app), set the piece limit or type mode as host, pick your pieces and share the room link with friends. Bots fill any open seats.
+1. Open the [game](https://silent-team-chess.netlify.app), choose a mode as host, pick your pieces and share the room link with friends. Bots fill any open seats.
 2. Choose **Start with Stockfish** to play for free. Choose **Spectate** to watch both teams instead.
 3. The host sets the clock and starts the match. Select one of your pieces and tap a highlighted square to move immediately.
 4. If you lose all your pieces, take over an available bot on your side while play continues.

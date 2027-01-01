@@ -1,41 +1,31 @@
 import React, { useState } from "react";
 import { Piece } from "./appearance";
-
+import { groupLimit } from "../shared/seats.js";
 
 export const modes = [
-  { id: "single", title: "One piece", example: "Just a knight", icons: "n" },
-  { id: "group", title: "Any pieces", example: "Set a limit", icons: "nr" },
+  { id: "single", title: "1 piece", example: "Just a knight", icons: "n" },
+  { id: "group", title: "Any pieces", example: "1–16 pieces", icons: "nr" },
   { id: "type", title: "One type", example: "All 8 pawns", icons: "ppp" },
 ];
 
-export function ControlChoices({ onChoose, mode, limit = 1 }) {
-  const any = mode !== "type";
+export function ControlChoices({ onChoose, mode }) {
   return (
-    <div className="flex-control">
-      <div className="control-choices" role="group" aria-label="Piece selection mode">
-        {[
-          { id: "any", title: "Any pieces", example: "Choose a limit", icons: "nr" },
-          modes[2],
-        ].map(({ id, title, example, icons }) => (
-          <button key={id} aria-pressed={id === "any" ? any : !any}
-            onClick={() => id === "any" ? !any && onChoose("single", 1) : any && onChoose("type", 16)}>
-            <span className="choice-icons" aria-hidden="true">
-              {[...icons].map((type, i) => <Piece key={i} color="w" type={type} />)}
-            </span>
-            <b>{title}</b><small>{example}</small>
-          </button>
-        ))}
-      </div>
-      {any && (
-        <label className="piece-limit">Maximum pieces per player
-          <select value={limit} onChange={(e) => {
-            const n = Number(e.target.value);
-            onChoose(n === 1 ? "single" : "group", n);
-          }}>
-            {Array.from({ length: 16 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}{i === 15 ? " (whole team)" : ""}</option>)}
-          </select>
-        </label>
-      )}
+    <div className="control-choices" role="group" aria-label="Piece selection mode">
+      {modes.map(({ id, title, example, icons }) => (
+        <button
+          key={id}
+          aria-pressed={id === mode}
+          onClick={() => onChoose(id, id === "single" ? 1 : groupLimit)}
+        >
+          <span className="choice-icons" aria-hidden="true">
+            {[...icons].map((type, i) => (
+              <Piece key={i} color="w" type={type} />
+            ))}
+          </span>
+          <b>{title}</b>
+          <small>{example}</small>
+        </button>
+      ))}
     </div>
   );
 }
@@ -77,7 +67,7 @@ export default function PiecePicker({
     mode === "type"
       ? "Pick a piece type"
       : mode === "group"
-        ? `Pick up to ${game.pieceLimit} pieces`
+        ? "Pick your pieces"
         : "Pick one piece";
   return (
     <div className="piece-picker">
@@ -103,7 +93,7 @@ export default function PiecePicker({
         {mode === "type"
           ? "Pick a type to take all of those pieces on this team."
           : mode === "group"
-            ? "Choose pieces on the same team. Tap again to remove one."
+            ? `Choose 1–${game.pieceLimit} pieces on one team. Tap again to remove one.`
             : "Pick a piece. A name means someone already plays it."}
       </p>
       {mode === "group" && (
@@ -174,7 +164,11 @@ export default function PiecePicker({
             )
           }
         >
-          {ids.length === 0 ? "Pick at least one piece" : "Play these " + ids.length + (ids.length === 1 ? " piece" : " pieces")}
+          {ids.length === 0
+            ? "Pick at least one piece"
+            : ids.length === 1
+              ? "Play this piece"
+              : `Play these ${ids.length} pieces`}
         </button>
       )}
       <label className="field-label">

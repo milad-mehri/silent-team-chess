@@ -9,7 +9,7 @@ function Rules() {
       <ol className="rules">
         <li>
           <strong>Pick your pieces.</strong> The host chooses a mode for
-          everyone. Play up to the room’s piece limit (1–16), or all pieces of one
+          everyone. Play one piece, any mix of pieces, or all pieces of one
           type on your side. Tap a person icon to see who plays that piece. Bots
           play the rest.
         </li>
