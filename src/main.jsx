@@ -28,6 +28,7 @@ import {
   ArrowLeftRight,
   Palette,
   Menu,
+  Github,
 } from "lucide-react";
 import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/dm-sans/index.css";
@@ -529,6 +530,18 @@ function App() {
     <AppearanceContext.Provider value={appearance.pieces}>
       <>
         <div className="header game-utilities" aria-label="Room controls">
+          {game.status === "lobby" && (
+            <a
+              className="github-link"
+              href="https://github.com/milad-mehri/silent-team-chess"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub (opens in a new tab)"
+            >
+              <Github size={17} aria-hidden="true" />
+              GitHub
+            </a>
+          )}
           <details className="site-menu">
             <summary aria-label="Menu"><Menu size={17} /><span>Menu</span></summary>
             <div className="site-menu-items" onClick={(event) => {

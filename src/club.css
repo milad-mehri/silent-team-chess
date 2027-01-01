@@ -1756,6 +1756,25 @@ h1,
 .game-utilities .site-menu-items { left: auto; right: 0; }
 .game-utilities .room-button { order: 1; }
 .game-utilities .invite-button { order: 2; padding: 8px 14px; }
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.github-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 480px) {
+  .github-link { font-size: 13px; gap: 4px; }
+  .game-utilities:has(.github-link) .room-label { display: none; }
+}
+@media (max-width: 360px) {
+  .header.game-utilities:has(.github-link) { gap: 5px; padding-inline: 10px; }
+  .game-utilities:has(.github-link) .invite-button { padding-inline: 8px; }
+}
 .lobby-brand {
   font-size: 12px; font-weight: 750; letter-spacing: 0.08em;
   color: #546358; margin-bottom: 4px;
