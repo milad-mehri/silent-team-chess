@@ -131,6 +131,7 @@ export default function Lobby({
     <section className="lobby">
       <div className="pitch">
         <Mascot />
+        <div className="lobby-brand">Silent Team Chess</div>
         <h1>Play as a team</h1>
         <p>
           You and your teammates share a clock. No talking. The first move ends
@@ -162,7 +163,7 @@ export default function Lobby({
             aria-expanded={showModes}
             onClick={() => setShowModes(!showModes)}
           >
-            {control.title} per player{" "}
+            {game.controlMode === "type" ? "One type" : `Up to ${game.pieceLimit} piece${game.pieceLimit === 1 ? "" : "s"}`} per player{" "}
             <span>{showModes ? "Close" : "Change mode"}</span>
           </button>
         )}
@@ -171,15 +172,16 @@ export default function Lobby({
             <h2 className="control-heading">Choose a mode for everyone</h2>
             <ControlChoices
               mode={game.controlMode}
-              onChoose={(mode) => {
+              limit={game.pieceLimit}
+              onChoose={(mode, limit) => {
                 setShowModes(false);
-                changeMode(mode);
+                changeMode(mode, limit);
               }}
             />
           </>
         ) : (
           <div className="room-mode">
-            <b>{control.title} per player</b>
+            <b>{game.controlMode === "type" ? "One type" : `Up to ${game.pieceLimit} piece${game.pieceLimit === 1 ? "" : "s"}`} per player</b>
             <span>
               Host’s choice ·{" "}
               {control.id === "type"

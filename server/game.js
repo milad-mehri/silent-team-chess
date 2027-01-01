@@ -1,4 +1,4 @@
-import { seatsFor } from "../shared/seats.js";
+import { seatsFor, validPieceLimit } from "../shared/seats.js";
 import { Chess } from "chess.js";
 import { randomUUID } from "node:crypto";
 import { publicAIConfig, readAIConfig } from "./ai-config.js";
@@ -23,6 +23,7 @@ export function createGame(id, host, ai = publicAIConfig(readAIConfig({}))) {
       .map((p) => ({ ...p, id: p.square, owner: null, name: null })),
     status: "lobby",
     controlMode: "single",
+    pieceLimit: 1,
     duration: 300000,
     clocks: { w: 300000, b: 300000 },
     lastTick: Date.now(),
@@ -75,13 +76,16 @@ export function playerName(g, player, requested) {
   return name;
 }
 
-export function setControlMode(g, player, mode) {
+export function setControlMode(g, player, mode, requestedLimit) {
   if (player !== g.host) throw Error("Only the host can change the mode.");
   if (g.status !== "lobby") throw Error("The mode is locked during play.");
   if (!["single", "group", "type"].includes(mode))
     throw Error("Choose a supported mode.");
-  if (g.controlMode === mode) return;
+  const limit = mode === "single" ? 1 : mode === "group" ? (requestedLimit ?? 4) : 16;
+  if (!validPieceLimit(limit)) throw Error("Choose a limit from 1 to 16.");
+  if (g.controlMode === mode && g.pieceLimit === limit) return;
   g.controlMode = mode;
+  g.pieceLimit = limit;
   for (const seat of g.pieces) {
     seat.owner = null;
     seat.name = null;
@@ -126,7 +130,7 @@ export function claim(
   const chosen =
     pieceId == null && Array.isArray(ids) && ids.length === 1 && ids[0] == null
       ? []
-      : seatsFor(g.pieces, mode, ids);
+      : seatsFor(g.pieces, mode, ids, g.pieceLimit);
   if (chosen.some((seat) => seat.owner && seat.owner !== player))
     throw Error("That piece has already been claimed.");
   const displayName = playerName(g, player, name);
@@ -290,6 +294,7 @@ export function snapshot(g) {
   return {
     id: g.id,
     controlMode: g.controlMode,
+    pieceLimit: g.pieceLimit,
     serverNow: Date.now(),
     ai: { ...g.ai },
     host: g.host,

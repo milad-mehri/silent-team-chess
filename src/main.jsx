@@ -1,7 +1,7 @@
 import AnalyticsChoice from "./AnalyticsChoice";
 import { configureAnalytics, preference, track } from "./analytics";
 import MoveAnnotation from "./MoveAnnotation";
-import ProjectVideos from "./ProjectVideos";
+import PlayGuide from "./PlayGuide";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
@@ -27,6 +27,7 @@ import {
   Radio,
   ArrowLeftRight,
   Palette,
+  Menu,
 } from "lucide-react";
 import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/dm-sans/index.css";
@@ -77,11 +78,13 @@ function App() {
     [error, setError] = useState(""),
     [name, setName] = useState(localStorage.getItem("hc-name") || ""),
     [reviewPage, setReviewPage] = useState(false),
+    [mobileDetails, setMobileDetails] = useState(false),
     [review, setReview] = useState(null),
     [selected, setSelected] = useState(null),
     [preview, setPreview] = useState(null),
     [modal, setModal] = useState(null),
     [nextMode, setNextMode] = useState(null),
+    [nextLimit, setNextLimit] = useState(1),
     [inspectedId, setInspectedId] = useState(null),
     [copied, setCopied] = useState(false),
     [tab, setTab] = useState("activity"),
@@ -189,14 +192,15 @@ function App() {
     if (reviewPage) track("review_open");
   }, [reviewPage]);
   const openPicker = () => setModal("pieces");
-  const changeMode = (mode) => {
-    if (mode === game.controlMode) return openPicker();
+  const changeMode = (mode, limit) => {
+    if (mode === game.controlMode && (limit == null || limit === game.pieceLimit)) return openPicker();
     if (game.pieces.some((p) => p.owner)) {
       setNextMode(mode);
+      setNextLimit(limit);
       setModal("change-mode");
       return;
     }
-    emit("controlMode", { mode }, openPicker);
+    emit("controlMode", { mode, pieceLimit: limit }, openPicker);
   };
   const claim = (p, displayName = name, mode = game.controlMode, ids) => {
     if (p && !playing && mode === "group" && !ids)
@@ -524,25 +528,16 @@ function App() {
   return (
     <AppearanceContext.Provider value={appearance.pieces}>
       <>
-        <header className="header">
-          <div className="wordmark">
-            <svg viewBox="0 0 42 42" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M0 0h14v14H0zm28 0h14v14H28zM14 14h14v14H14zM0 28h14v14H0zm28 0h14v14H28z"
-              />
-            </svg>
-            Silent Team Chess
-          </div>
-          <nav>
-            <button onClick={() => setModal("rules")}>How to play</button>
-            <button onClick={() => setModal("videos")}>Videos</button>
-            <button onClick={openHistory}>History</button>
-            <button onClick={() => setModal("appearance")}>
-              <Palette size={17} />
-              Customize
-            </button>
-          </nav>
+        <div className="header game-utilities" aria-label="Room controls">
+          <details className="site-menu">
+            <summary aria-label="Menu"><Menu size={17} /><span>Menu</span></summary>
+            <div className="site-menu-items" onClick={(event) => {
+              if (event.target.closest("button")) event.currentTarget.parentElement.open = false;
+            }}>
+              <button onClick={() => setModal("rules")}>How to play &amp; videos</button>
+              <button onClick={() => setModal("appearance")}><Palette size={16} /> Board settings</button>
+            </div>
+          </details>
           <button className="room-button" onClick={() => setModal("room")}>
             <span className="room-label">Room</span> {game.id}
             <ChevronDown size={15} />
@@ -551,7 +546,7 @@ function App() {
             {copied ? <Check size={16} /> : <Link size={16} />}
             {copied ? "Copied" : "Invite"}
           </button>
-        </header>
+        </div>
         <main className={game.status}>
           {reviewPage && game.status === "finished" ? (
             <GameReview
@@ -853,6 +848,10 @@ function App() {
                           )}
                         </div>
                       </section>
+                      <button className="mobile-details-toggle" aria-expanded={mobileDetails} onClick={() => setMobileDetails(!mobileDetails)}>
+                        {mobileDetails ? "Hide match details" : "Moves, stats & controls"} <ChevronDown size={15} />
+                      </button>
+                      <div className={`match-details ${mobileDetails ? "expanded" : ""}`}>
                       {playing && (resigned || !mine) && (
                         <div className="seat-card">
                           {resigned
@@ -1386,6 +1385,7 @@ function App() {
                           Play again
                         </button>
                       )}
+                      </div>
                     </>
                   )}
                 </aside>
@@ -1412,7 +1412,7 @@ function App() {
             }}
           >
             <section
-              className={`modal ${modal === "videos" ? "video-modal" : modal === "pieces" ? "pieces-modal" : modal === "switch" ? "switch-modal" : ""}`}
+              className={`modal ${(modal === "videos" || modal === "rules") ? "video-modal" : modal === "pieces" ? "pieces-modal" : modal === "switch" ? "switch-modal" : ""}`}
               role="dialog"
               aria-modal="true"
               aria-label={modal || "Choose promotion"}
@@ -1429,8 +1429,8 @@ function App() {
               >
                 <X size={20} />
               </button>
-              {modal === "videos" ? (
-                <ProjectVideos />
+              {modal === "rules" || modal === "videos" ? (
+                <PlayGuide />
               ) : modal === "piece-info" && inspected ? (
                 <>
                   <div className="eyebrow">
@@ -1505,13 +1505,13 @@ function App() {
               ) : modal === "change-mode" ? (
                 <>
                   <h2>
-                    Switch to {modes.find((m) => m.id === nextMode)?.title}?
+                    Switch to {nextMode === "type" ? "one piece type" : `up to ${nextLimit} pieces`}?
                   </h2>
                   <p>Everyone will need to pick their pieces again.</p>
                   <button
                     className="primary full"
                     onClick={() =>
-                      emit("controlMode", { mode: nextMode }, openPicker)
+                      emit("controlMode", { mode: nextMode, pieceLimit: nextLimit }, openPicker)
                     }
                   >
                     Change mode
@@ -1529,51 +1529,6 @@ function App() {
                   mode={game.controlMode}
                   {...{ game, owned, labels, claim, inspect, name, setName }}
                 />
-              ) : modal === "rules" ? (
-                <>
-                  <div className="eyebrow">SILENT TEAM CHESS</div>
-                  <h2>How to play</h2>
-                  <ol className="rules">
-                    <li>
-                      <strong>Pick your pieces.</strong> The host chooses a mode
-                      for everyone. Play one piece, two to four pieces, or all
-                      pieces of one type on your side. Tap a person icon to see
-                      who plays that piece. Bots play the rest.
-                    </li>
-                    <li>
-                      <strong>Keep your plans to yourself.</strong> There’s no
-                      team chat. Coordinate by reading the board.
-                    </li>
-                    <li>
-                      <strong>The first legal move takes the turn.</strong>{" "}
-                      Select any of your pieces and choose a highlighted square.
-                      The move plays immediately.
-                    </li>
-                    <li>
-                      <strong>Watch your shared clock.</strong> Waiting for a
-                      teammate uses your team’s time. Running out loses the
-                      match.
-                    </li>
-                    <li>
-                      <strong>Lost all your pieces?</strong> Tap a + on your
-                      team to take over an available AI piece. The clock keeps
-                      running.
-                    </li>
-                    <li>
-                      <strong>Standard chess rules apply.</strong> Checkmate,
-                      castling, en passant and promotion are all supported.
-                    </li>
-                    <li>
-                      <strong>Make team decisions together.</strong> All humans
-                      on a team must resign for it to lose. Every human in the
-                      match must agree to a draw. AI abstains.
-                    </li>
-                  </ol>
-                  <p className="analysis-note">
-                    Only spectators can see AI plans during play. Everyone can
-                    review the game afterward.
-                  </p>
-                </>
               ) : modal === "room" ? (
                 <>
                   <div className="eyebrow">ROOMS</div>
@@ -1630,9 +1585,6 @@ function App() {
                   <div className="room-links">
                     <button onClick={() => setModal("rules")}>
                       How to play <ArrowUpRight size={12} />
-                    </button>
-                    <button onClick={openHistory}>
-                      Your games <History size={12} />
                     </button>
                   </div>
                 </>

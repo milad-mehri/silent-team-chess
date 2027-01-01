@@ -8,24 +8,24 @@ Imagine your knight can fork the king and a rook. A teammate moves a pawn first.
 
 ## What can you control?
 
-The host chooses one mode for everyone. Changing modes before a match clears all piece selections. Guests can choose their pieces within the current mode.
+The host sets the selection rules for everyone. In flexible mode, the host chooses a maximum of 1–16 pieces per player. Players can claim fewer than the maximum and must stay on one team. Changing the limit or mode in the lobby clears existing selections. Guests cannot change room settings.
 
 | Mode | Example |
 | --- | --- |
-| One piece | Play the white knight on g1. |
-| 2–4 pieces | Pick a knight, a rook and a pawn on the same team. |
+| One piece | Set the flexible limit to 1 and play the white knight on g1. |
+| Flexible pieces | The host sets a limit from 1 to 16 pieces per player. Players can mix pieces on one team or quickly select a type. |
 | One type | Take both black rooks or all eight white pawns. The entire group must be open. |
 
 ## Play a first match
 
-1. Open the [game](https://silent-team-chess.netlify.app), choose a mode, pick your pieces and share the room link with friends. Bots fill any open seats.
+1. Open the [game](https://silent-team-chess.netlify.app), set the piece limit or type mode as host, pick your pieces and share the room link with friends. Bots fill any open seats.
 2. Choose **Start with Stockfish** to play for free. Choose **Spectate** to watch both teams instead.
 3. The host sets the clock and starts the match. Select one of your pieces and tap a highlighted square to move immediately.
 4. If you lose all your pieces, take over an available bot on your side while play continues.
 
 In the scripted walkthrough, watch [Black’s queen overreach](https://youtu.be/DkNyVU_j6PQ?t=49), [White give the knight a second turn](https://youtu.be/DkNyVU_j6PQ?t=138) and [the team wait for mate](https://youtu.be/DkNyVU_j6PQ?t=223).
 
-The intro demonstrates the one-piece mode. All modes use the same team clock and first-move rule.
+The intro demonstrates one piece per player. All modes use the same team clock and first-move rule. On mobile, the board stays visible and the page scrolls naturally to setup and match controls. Moves, stats, and controls can be expanded during play.
 
 ## Engineering highlights
 
@@ -37,7 +37,7 @@ The intro demonstrates the one-piece mode. All modes use the same team clock and
 | A player gets captured | React tracks the player separately from their piece. The server checks that the replacement is still available when the player claims it. |
 | A match ends | Players can step through the game in review. Browser storage keeps up to 50 completed records for inspection and JSON export. |
 
-The [tests](test/) cover simultaneous submissions, clock expiry, seat changes, stale model responses and spectator privacy. Run them with `npm test` without spending API credits.
+The [tests](test/) cover simultaneous submissions, clock expiry, flexible piece limits, seat changes, stale model responses and spectator privacy. Run them with `npm test` without spending API credits.
 
 ## Run locally
 
@@ -103,7 +103,7 @@ Each active piece can make multiple paid requests per turn. The UI shows started
 
 ## Appearance
 
-Use the palette icon in the navigation bar to choose **Club**, **Classic**, or **Outline** pieces, and **Club green**, **Soft sage**, **Walnut**, or **Slate blue** squares. Club is an original Chess.com-inspired style; it does not use or claim to be the official Chess.com assets. Preferences are stored in this browser's `localStorage`, apply to all piece previews, and do not change anyone else's view.
+Open **Menu → Board settings** to choose **Club**, **Classic**, or **Outline** pieces, and **Club green**, **Soft sage**, **Walnut**, or **Slate blue** squares. Club is an original Chess.com-inspired style; it does not use or claim to be the official Chess.com assets. Preferences are stored in this browser's `localStorage`, apply to all piece previews, and do not change anyone else's view.
 
 ## Spectators and statistics
 
@@ -117,7 +117,7 @@ The statistics panel shows move counts, captures, team turn times, and individua
 
 Rooms and ongoing matches live in server memory. They disappear when the server restarts or the last visitor has left for 20 seconds. Refreshing within that grace period reconnects the same browser identity.
 
-Completed games are saved automatically to `localStorage` on each connected browser, up to the most recent 50 matches. A saved record includes the result, original piece identities, human names, move notation, move order, elapsed turn times, captures, and available evaluation-loss estimates. The **Your games** dialog exports each match as JSON. This works without an account or database, but clearing browser storage removes the archive and the data does not sync between devices. The in-room review lets everyone step through positions after the game. Saved history shows the move list.
+Completed games are saved automatically to `localStorage` on each connected browser, up to the most recent 50 matches. A saved record includes the result, original piece identities, human names, move notation, move order, elapsed turn times, captures, and available evaluation-loss estimates. Use **Export match** in the finished room to download the current game as JSON. The saved-games dialog is currently hidden from the main menu. This works without an account or database, but clearing browser storage removes the archive and the data does not sync between devices. The in-room review lets everyone step through positions after the game. The review shows the move list and available piece commentary.
 
 For a hosted persistent version, the natural next step is a database for completed matches and room snapshots, with account identities if cross-device history is needed.
 
@@ -146,4 +146,4 @@ The production site loads Google Analytics only after a visitor opts in. Visitor
 - `match_start` and `match_finish` count transitions seen by consenting browsers. Several visitors can observe the same game.
 - `review_open` counts visits to the post-game review.
 
-The embedded YouTube player is a separate service and loads when someone opens Videos.
+The embedded YouTube player is a separate service and loads when someone selects Videos under **Menu → How to play & videos**.

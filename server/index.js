@@ -211,7 +211,7 @@ io.on("connection", (socket) => {
     claim(g, player, d.pieceId, d.name, d.mode, d.pieceIds);
     if (g.status === "playing") bots(g);
   });
-  handle("controlMode", (g, d) => setControlMode(g, player, d.mode));
+  handle("controlMode", (g, d) => setControlMode(g, player, d.mode, d.pieceLimit));
   handle("configure", (g, d) => {
     if (player !== g.host)
       throw Error("Only the host can set the clock or AI mode.");
@@ -263,6 +263,7 @@ io.on("connection", (socket) => {
     });
     next.players = g.players;
     next.controlMode = g.controlMode;
+    next.pieceLimit = g.pieceLimit;
     next.playerNames = g.playerNames;
     for (const p of next.pieces) {
       const old = g.pieces.find((x) => x.id === p.id);

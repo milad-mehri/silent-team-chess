@@ -1,6 +1,7 @@
-export const groupLimit = 4;
+export const groupLimit = 16;
+export const validPieceLimit = (n) => Number.isInteger(n) && n >= 1 && n <= 16;
 
-export function seatsFor(pieces, mode, ids) {
+export function seatsFor(pieces, mode, ids, limit = 4) {
   if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length)
     throw Error("Select distinct pieces.");
   const chosen = ids.map((id) => pieces.find((p) => p.id === id));
@@ -9,11 +10,11 @@ export function seatsFor(pieces, mode, ids) {
   if (chosen.some((p) => p.color !== first.color))
     throw Error("Choose pieces on one team.");
   if (mode === "single" && chosen.length === 1) return chosen;
-  if (mode === "group" && chosen.length >= 2 && chosen.length <= groupLimit)
+  if (mode === "group" && validPieceLimit(limit) && chosen.length <= limit)
     return chosen;
   if (mode === "type" && chosen.length === 1)
     return pieces.filter(
       (p) => p.color === first.color && p.type === first.type,
     );
-  throw Error("Choose one piece, two to four pieces, or one piece type.");
+  throw Error("Choose pieces within the room limit or one piece type.");
 }

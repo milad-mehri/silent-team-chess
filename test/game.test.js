@@ -9,6 +9,7 @@ import {
   tick,
   vote,
   analysis,
+  snapshot,
 } from "../server/game.js";
 const demoAI = {
   mode: "demo",
@@ -231,4 +232,20 @@ test("a type claim covers one side and takeover requires losing every piece", ()
   owned[7].square = null;
   claim(g, "one", "b1", "Alex");
   assert.deepEqual(g.pieces.filter(p => p.owner === "one").map(p => p.id), ["b1"]);
+});
+
+test("host sets a flexible limit from one to sixteen pieces", () => {
+  const g = createGame("ROOM", "host", demoAI);
+  assert.throws(() => setControlMode(g, "guest", "group", 16), /Only the host/);
+  for (const n of [0, 17, 1.5, "8"])
+    assert.throws(() => setControlMode(g, "host", "group", n), /limit/);
+  setControlMode(g, "host", "group", 8);
+  const white = g.pieces.filter(p => p.color === "w").map(p => p.id);
+  claim(g, "one", white[0], "Alex", "group", white.slice(0, 8));
+  assert.throws(() => claim(g, "one", white[0], "Alex", "group", white.slice(0, 9)));
+  setControlMode(g, "host", "group", 16);
+  assert.equal(g.pieces.filter(p => p.owner).length, 0);
+  claim(g, "one", white[0], "Alex", "group", white);
+  assert.equal(g.pieces.filter(p => p.owner === "one").length, 16);
+  assert.equal(snapshot(g).pieceLimit, 16);
 });
